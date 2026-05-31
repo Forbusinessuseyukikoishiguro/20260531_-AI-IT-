@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌆 AI教室うさうさ — 教育設計ジェネレーター（IT研修講師向け）v2.1【PRO】</title>
+<style>
+:root{
+  --bg1:#160F38; --bg2:#2A1A5E; --card:#241A49; --ink:#F4EFFF; --sub:#BCB0E8;
+  --line:#473A8A; --accent:#C04BFF; --accent2:#FF5DD0; --leaf:#46E0C8; --sun:#FFD24A;
+  --chip:#2E2566; --shadow:rgba(0,0,0,.45);
+}
+[data-theme="neon"]{
+  --bg1:#06121E; --bg2:#0B2740; --card:#0E2236; --ink:#EAFBFF; --sub:#9FD6E6;
+  --line:#1C4763; --accent:#19E0FF; --accent2:#FF3DAE; --leaf:#5CFFC8; --sun:#FFE14A;
+  --chip:#102C42; --shadow:rgba(0,0,0,.5);
+}
+[data-theme="dusk"]{
+  --bg1:#2A123F; --bg2:#5A1E54; --card:#39184F; --ink:#FFF1FA; --sub:#E7BEDC;
+  --line:#6E2C74; --accent:#FF7AC6; --accent2:#FFB04A; --leaf:#FFD24A; --sun:#FFC93C;
+  --chip:#491e5e; --shadow:rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI",sans-serif;
+  color:var(--ink); line-height:1.7; position:relative; overflow-x:hidden; min-height:100vh;
+  background:radial-gradient(900px 460px at 80% -12%,var(--accent2),transparent 60%),
+             radial-gradient(820px 480px at -6% 2%,var(--accent),transparent 56%),
+             radial-gradient(700px 420px at 18% 78%,rgba(70,224,200,.16),transparent 62%),
+             radial-gradient(760px 460px at 92% 70%,rgba(255,210,74,.14),transparent 60%),
+             radial-gradient(620px 380px at 50% 30%,rgba(177,108,255,.18),transparent 64%),
+             linear-gradient(180deg,var(--bg1),var(--bg2));
+}
+.deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.moon{position:absolute;top:34px;right:48px;width:70px;height:70px;border-radius:50%;
+  background:radial-gradient(circle at 38% 38%,#fff,var(--sun) 70%,transparent 74%);opacity:.9;box-shadow:0 0 50px var(--sun),0 0 90px var(--sun)}
+/* ジュエルのボケ光球（幻想的・ぼかし・控えめ） */
+.orb{position:absolute;border-radius:50%;filter:blur(16px);opacity:0;mix-blend-mode:screen;will-change:transform,opacity;animation:orbfloat ease-in-out infinite}
+@keyframes orbfloat{0%{transform:translateY(8px) scale(.92);opacity:0}25%{opacity:.30}50%{transform:translateY(-14px) scale(1.06);opacity:.40}75%{opacity:.26}100%{transform:translateY(8px) scale(.92);opacity:0}}
+.anim-off .orb{animation:none!important;opacity:.16!important}
+/* 水面のきらめき（夜景の反射・うっすら） */
+.shimmer{position:absolute;left:0;right:0;bottom:0;height:90px;opacity:.5;
+  background:repeating-linear-gradient(90deg,transparent 0 14px,rgba(255,255,255,.05) 14px 16px),
+            linear-gradient(180deg,transparent,rgba(70,224,200,.10));
+  animation:shim 6s ease-in-out infinite}
+@keyframes shim{0%,100%{opacity:.35}50%{opacity:.6}}
+.anim-off .shimmer{animation:none!important}
+.skyline{position:absolute;left:0;right:0;bottom:0;height:190px;display:flex;align-items:flex-end;justify-content:center;gap:5px;opacity:.55}
+.bldg{width:30px;border-radius:5px 5px 0 0;position:relative;
+  background:linear-gradient(180deg,var(--accent),#0a0720 92%);box-shadow:0 0 22px var(--accent)}
+.bldg.alt{background:linear-gradient(180deg,var(--accent2),#0a0720 92%);box-shadow:0 0 22px var(--accent2)}
+.bldg::after{content:"";position:absolute;inset:8px 5px 0;border-radius:2px;
+  background-image:repeating-linear-gradient(0deg,transparent 0 7px,rgba(255,210,74,.55) 7px 11px),
+                   repeating-linear-gradient(90deg,transparent 0 5px,rgba(0,0,0,.25) 5px 9px);}
+.spark{position:absolute;font-size:14px;opacity:.85;animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.2;transform:scale(.82) rotate(-6deg)}50%{opacity:1;transform:scale(1.25) rotate(6deg)}}
+.bldg{animation:glow 4s ease-in-out infinite}
+@keyframes glow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.4)}}
+.anim-off .spark,.anim-off .bldg{animation:none!important}
+/* 流れて消える控えめな前景（邪魔しない） */
+.drift{position:absolute;pointer-events:none;opacity:0;will-change:transform,opacity;animation:driftflow linear infinite}
+@keyframes driftflow{
+  0%{transform:translateX(-6vw) translateY(0);opacity:0}
+  12%{opacity:.28}
+  50%{transform:translateX(52vw) translateY(-10px);opacity:.34}
+  88%{opacity:.22}
+  100%{transform:translateX(112vw) translateY(0);opacity:0}
+}
+.anim-off .drift{animation:none!important;opacity:0!important}
+/* マスコット（うさうさ・香港チャイナ服） */
+.mascot-wrap{display:flex;justify-content:center;margin:2px 0 -2px}
+.mascot{width:92px;height:92px;overflow:visible;filter:drop-shadow(0 0 14px var(--accent))}
+.m-bob{transform-box:fill-box;transform-origin:50% 92%;animation:mbob 2.6s ease-in-out infinite}
+.m-ear{transform-box:fill-box;transform-origin:50% 100%;animation:mear 2.6s ease-in-out infinite}
+.m-armR{transform-box:fill-box;transform-origin:78% 70%;animation:marm 2.6s ease-in-out infinite}
+.m-lantern{transform-box:fill-box;transform-origin:50% 0%;animation:mlan 2.2s ease-in-out infinite}
+@keyframes mbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes mear{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-7deg)}}
+@keyframes marm{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-12deg)}}
+@keyframes mlan{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(7deg)}}
+.anim-off .m-bob,.anim-off .m-ear,.anim-off .m-armR,.anim-off .m-lantern{animation:none!important}
+.wrap{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:22px 16px 60px}
+header.top{text-align:center;padding:14px 0 6px}
+.brand{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:26px;color:var(--accent);
+  text-shadow:0 0 16px var(--accent)}
+.brand .n{color:var(--accent2);text-shadow:0 0 16px var(--accent2)}
+.brand-tag{margin-top:4px;font-size:12.5px;color:var(--sub);font-weight:700}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 4px}
+.tg{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800;color:var(--sub);cursor:pointer;user-select:none}
+.tg input{accent-color:var(--accent)}
+.seg{display:inline-flex;background:var(--card);border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:6px 12px;font-weight:800;font-size:12.5px;color:var(--sub);cursor:pointer}
+.seg button.on{background:var(--accent);color:#160F38}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 12px 30px var(--shadow)}
+h2.sec{font-size:16px;margin:2px 0 12px;color:var(--accent);display:flex;align-items:center;gap:8px}
+label{display:block;font-weight:800;font-size:13px;margin:10px 0 4px;color:var(--ink)}
+.req{color:var(--accent2);font-size:11px;margin-left:4px}
+.opt{color:var(--sub);font-size:11px;margin-left:4px;font-weight:600}
+input[type=text],textarea,select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;color:var(--ink);background:#1c1540}
+[data-theme="neon"] input,[data-theme="neon"] textarea{background:#0a1c2c}
+[data-theme="dusk"] input,[data-theme="dusk"] textarea{background:#33163f}
+textarea{min-height:64px;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:var(--accent)}
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ty{border:2px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center;cursor:pointer;background:#1c1540;transition:.15s}
+[data-theme="neon"] .ty{background:#0a1c2c}[data-theme="dusk"] .ty{background:#33163f}
+.ty:hover{transform:translateY(-2px)}
+.ty.on{border-color:var(--accent);background:var(--chip);box-shadow:0 6px 18px var(--shadow)}
+.ty .emo{font-size:24px;display:block}
+.ty .lab{display:block;font-weight:900;font-size:12.5px;margin-top:3px}
+.ty .sub{display:block;font-size:10px;color:var(--sub);margin-top:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800;color:var(--sub);background:#1c1540;cursor:pointer;user-select:none}
+[data-theme="neon"] .chip{background:#0a1c2c}[data-theme="dusk"] .chip{background:#33163f}
+.chip.on{background:var(--accent);color:#160F38;border-color:var(--accent)}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn-primary{background:var(--accent);color:#160F38;border:0;border-radius:14px;padding:12px 20px;font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 0 16px var(--accent)}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-ghost{background:#1c1540;border:2px solid var(--line);color:var(--sub);border-radius:12px;padding:9px 14px;font-weight:800;cursor:pointer}
+[data-theme="neon"] .btn-ghost{background:#0a1c2c}[data-theme="dusk"] .btn-ghost{background:#33163f}
+.btn-pdf{background:var(--leaf);color:#0a0720;border:0;border-radius:12px;padding:9px 14px;font-weight:800;cursor:pointer}
+.btn-sm{font-size:12.5px;padding:8px 12px}
+.howto-card summary{cursor:pointer;font-weight:900;color:var(--accent)}
+.ai-box{border:2px dashed var(--line);border-radius:14px;padding:12px;margin-top:12px}
+.ai-note{font-size:12px;color:var(--sub);margin:0 0 8px}
+#output{background:#1b1440;border:2px solid var(--line);border-radius:14px;padding:16px;overflow:auto}
+[data-theme="neon"] #output{background:#0a1c2c}[data-theme="dusk"] #output{background:#33163f}
+#output h3{border-left:6px solid var(--accent);padding-left:10px;color:var(--accent);margin:18px 0 8px}
+#output h4{color:var(--leaf);margin:14px 0 6px}
+#output table{border-collapse:collapse;width:100%;margin:8px 0}
+#output th,#output td{border:1px solid var(--line);padding:6px 9px;font-size:13px;text-align:left}
+#output th{background:var(--chip)}
+#output blockquote{margin:8px 0;padding:10px 14px;background:var(--chip);border-radius:10px;color:var(--ink);border-left:5px solid var(--accent2)}
+#output ul,#output ol{margin:6px 0;padding-left:22px}
+.badge{display:inline-block;background:var(--chip);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:800;margin-left:8px}
+.self{position:fixed;right:10px;bottom:10px;z-index:5;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:5px 12px;font-size:11.5px;font-weight:800;box-shadow:0 6px 16px var(--shadow)}
+.self.ok{color:var(--leaf)} .self.ng{color:#ff7a7a}
+.foot{text-align:center;color:var(--sub);font-size:12px;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;background:#0a0720;color:#fff;border:1px solid var(--accent);padding:10px 18px;border-radius:999px;font-weight:800;font-size:13px;z-index:9;transition:.25s}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.uu{color:var(--accent);font-weight:900}
+@media(max-width:560px){.types{grid-template-columns:repeat(2,1fr)}.brand{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="deco" id="deco"><div class="moon"></div><div class="skyline" id="skyline"></div></div>
+
+<div class="wrap">
+  <header class="top">
+    <div class="mascot-wrap">
+      <svg class="mascot" id="mascot" viewBox="0 0 120 120" role="img" aria-label="香港チャイナ服で応援するうさうさ（提灯を持って動く）">
+        <g class="m-bob">
+          <!-- 提灯（左手側・揺れる） -->
+          <g class="m-lantern">
+            <line x1="22" y1="30" x2="22" y2="40" stroke="#FCD116" stroke-width="1.4"/>
+            <ellipse cx="22" cy="49" rx="9" ry="11" fill="#E0322B" stroke="#FCD116" stroke-width="1.4"/>
+            <line x1="13" y1="49" x2="31" y2="49" stroke="#FCD116" stroke-width="0.8" opacity="0.7"/>
+            <line x1="22" y1="38" x2="22" y2="60" stroke="#FCD116" stroke-width="0.8" opacity="0.6"/>
+            <rect x="19" y="36" width="6" height="3" rx="1" fill="#FCD116"/>
+            <path d="M20 60 L24 60 L23 66 M22 60 L22 67 M24 60 L25 66" stroke="#FCD116" stroke-width="1" fill="none"/>
+          </g>
+          <!-- 耳 -->
+          <g class="m-ear">
+            <ellipse cx="50" cy="30" rx="6.5" ry="20" fill="#fff" stroke="#E7C9F2" stroke-width="1.5" transform="rotate(-10 50 50)"/>
+            <ellipse cx="50" cy="30" rx="2.8" ry="12" fill="#FFD4E0" transform="rotate(-10 50 50)"/>
+            <ellipse cx="70" cy="30" rx="6.5" ry="20" fill="#fff" stroke="#E7C9F2" stroke-width="1.5" transform="rotate(9 70 50)"/>
+            <ellipse cx="70" cy="30" rx="2.8" ry="12" fill="#FFD4E0" transform="rotate(9 70 50)"/>
+          </g>
+          <!-- チャイナ服（旗袍）本体 -->
+          <path d="M47 74 L73 74 L82 110 L38 110 Z" fill="#E0322B" stroke="#FCD116" stroke-width="1.4"/>
+          <!-- マンダリンカラー＆前立て -->
+          <path d="M53 74 Q60 80 67 74 L67 78 Q60 83 53 78 Z" fill="#C81E16"/>
+          <path d="M60 78 L60 110" stroke="#FCD116" stroke-width="1" opacity="0.7"/>
+          <!-- チャイナボタン（盤扣）＆金トリム -->
+          <circle cx="60" cy="84" r="1.6" fill="#FCD116"/>
+          <circle cx="60" cy="92" r="1.6" fill="#FCD116"/>
+          <circle cx="60" cy="100" r="1.6" fill="#FCD116"/>
+          <path d="M40 106 L80 106" stroke="#FCD116" stroke-width="2.4" fill="none"/>
+          <!-- 腕（右手はバンザイ応援、左手は提灯側） -->
+          <g class="m-armR">
+            <rect x="74" y="44" width="6" height="22" rx="3" fill="#fff" stroke="#E7C9F2" stroke-width="1.3" transform="rotate(28 77 60)"/>
+            <circle cx="86" cy="42" r="4.2" fill="#fff" stroke="#E7C9F2" stroke-width="1.3"/>
+          </g>
+          <rect x="40" y="44" width="6" height="22" rx="3" fill="#fff" stroke="#E7C9F2" stroke-width="1.3" transform="rotate(-22 43 60)"/>
+          <circle cx="33" cy="40" r="4.2" fill="#fff" stroke="#E7C9F2" stroke-width="1.3"/>
+          <!-- 頭 -->
+          <circle cx="60" cy="58" r="19" fill="#fff" stroke="#E7C9F2" stroke-width="1.6"/>
+          <circle cx="53.5" cy="56" r="2.4" fill="#3A2A1E"/>
+          <circle cx="66.5" cy="56" r="2.4" fill="#3A2A1E"/>
+          <ellipse cx="49" cy="62" rx="3" ry="2" fill="#FFB3C7"/>
+          <ellipse cx="71" cy="62" rx="3" ry="2" fill="#FFB3C7"/>
+          <path d="M58 62 Q60 64 62 62" stroke="#C77" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+          <circle cx="60" cy="60.5" r="1.5" fill="#FF8FB1"/>
+          <!-- 髪の花かんざし（金） -->
+          <circle cx="73" cy="45" r="2.6" fill="#FCD116" stroke="#E0322B" stroke-width="0.8"/>
+          <circle cx="73" cy="45" r="0.9" fill="#E0322B"/>
+        </g>
+      </svg>
+    </div>
+    <div class="brand">🌆 AI教室 <span class="n">うさうさ</span> 🐰</div>
+    <div class="brand-tag">教育設計ジェネレーター（IT研修講師向け）／ Skyline Edition v2.1【PRO】</div>
+    <div class="toolbar">
+      <div class="seg" id="themeSeg">
+        <button data-t="murasaki" class="on">🌃 紫夜景</button>
+        <button data-t="neon">💠 ネオン</button>
+        <button data-t="dusk">🌇 黄昏</button>
+      </div>
+      <label class="tg"><input type="checkbox" id="animToggle" checked> ✨ きらきら</label>
+      <label class="tg"><input type="checkbox" id="apiToggle"> 🤖 API</label>
+      <label class="tg"><input type="checkbox" id="metaToggle"> 📝 履歴</label>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2 class="sec">🏙 つくる成果物</h2>
+    <div class="types" id="types">
+      <div class="ty on" data-h="course"><span class="emo">🧭</span><span class="lab">コース設計</span><span class="sub">カリキュラム全体</span></div>
+      <div class="ty" data-h="lesson"><span class="emo">🎯</span><span class="lab">1コマ授業設計</span><span class="sub">タイムボックス</span></div>
+      <div class="ty" data-h="assign"><span class="emo">✏️</span><span class="lab">課題＋ルーブリック</span><span class="sub">実務ベース添削</span></div>
+      <div class="ty" data-h="workflow"><span class="emo">🔁</span><span class="lab">AIワークフロー</span><span class="sub">流れで教える</span></div>
+      <div class="ty" data-h="recruit"><span class="emo">🧑‍🏫</span><span class="lab">講師募集要項</span><span class="sub">講師・制作メンバー</span></div>
+      <div class="ty" data-h="support"><span class="emo">🌱</span><span class="lab">受講生フォロー</span><span class="sub">伴走・3シグナル</span></div>
+      <div class="ty" data-h="custom"><span class="emo">🏗</span><span class="lab">オリジナル教材開発</span><span class="sub">クライアント企業向け・AI活用</span></div>
+      <div class="ty" data-h="process"><span class="emo">🧪</span><span class="lab">レッスン工程管理</span><span class="sub">要件→設計→実装→テスト（PJ）</span></div>
+      <div class="ty" data-h="timetable"><span class="emo">🗓</span><span class="lab">時間割</span><span class="sub">1日の流れ・タイムテーブル</span></div>
+      <div class="ty" data-h="test"><span class="emo">📝</span><span class="lab">テスト</span><span class="sub">レベル別 答え・ヒント</span></div>
+      <div class="ty" data-h="intake"><span class="emo">🌫</span><span class="lab">ふんわり依頼メモ</span><span class="sub">クライアントの依頼を受け止め</span></div>
+      <div class="ty" data-h="align"><span class="emo">🤝</span><span class="lab">認識合わせ・理解100</span><span class="sub">ズレを潰してしっかり握る</span></div>
+      <div class="ty" data-h="rehearsal"><span class="emo">🎬</span><span class="lab">事前練習・FB会</span><span class="sub">本番前リハ＋フィードバック</span></div>
+      <div class="ty" data-h="mtgin"><span class="emo">🏠</span><span class="lab">内部MTG資料</span><span class="sub">メイン・サブ・上長で握る</span></div>
+      <div class="ty" data-h="mtgout"><span class="emo">🏢</span><span class="lab">外部MTG資料</span><span class="sub">クライアント・関係者向け</span></div>
+      <div class="ty" data-h="todo"><span class="emo">✔️</span><span class="lab">タスク・ToDo</span><span class="sub">メイン/サブ/上長/関係者</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="sec">🛠 内容を入れる</h2>
+    <label>コース・テーマ名 <span class="req">必須</span></label>
+    <input type="text" id="course" placeholder="例）実務で成果を出すAI活用コース">
+    <label>対象受講生 <span class="opt">任意</span></label>
+    <input type="text" id="audience" placeholder="例）文系・未経験〜中級の社会人">
+    <label>ゴール（できるようになること） <span class="opt">任意・標準ゴール</span></label>
+    <input type="text" id="goal" placeholder="例）自分の業務でAIワークフローを組み、成果物を作れる">
+    <label>最低でも達成する目標（必達） <span class="opt">任意・全員が必ず到達</span></label>
+    <input type="text" id="goalMin" placeholder="例）指示に沿ってAIで下書きを作れる">
+    <label>最高の目標（ストレッチ） <span class="opt">任意・オプション／余力のある人向け</span></label>
+    <input type="text" id="goalMax" placeholder="例）AIワークフローを自分で設計し、他者に教えられる">
+    <label>想定時間・コマ数 <span class="opt">任意</span></label>
+    <input type="text" id="hours" placeholder="例）90分×8回／全16時間">
+    <label>状況・補足メモ <span class="opt">任意</span></label>
+    <textarea id="memo" placeholder="例）受講生は実案件を持っている。ツール紹介だけで終わらせたくない。"></textarea>
+    <label>重視ポイント <span class="opt">任意・複数可</span></label>
+    <div class="chips" id="focus">
+      <div class="chip" data-f="実務直結">実務直結</div>
+      <div class="chip" data-f="寄り添い">寄り添い</div>
+      <div class="chip" data-f="成果重視">成果重視</div>
+      <div class="chip" data-f="手を動かす">手を動かす</div>
+      <div class="chip" data-f="AI活用">AI活用</div>
+    </div>
+    <label style="margin-top:10px">🎓 育成フォーカス（工程） <span class="opt">任意・未選択なら上流〜下流 通し</span></label>
+    <div class="chips" id="train">
+      <div class="chip" data-t="上流工程">上流工程（要件定義・設計）</div>
+      <div class="chip" data-t="下流工程">下流工程（実装・テスト・運用）</div>
+    </div>
+    <label style="margin-top:10px">🧑‍💼 対象キャリア <span class="opt">任意・複数可</span></label>
+    <div class="chips" id="career">
+      <div class="chip" data-c="新卒">新卒</div>
+      <div class="chip" data-c="第二新卒">第二新卒</div>
+      <div class="chip" data-c="現役">現役</div>
+      <div class="chip" data-c="フリーランス">フリーランス</div>
+    </div>
+    <label style="margin-top:10px">📚 文系／理系 <span class="opt">任意・未選択なら混在想定</span></label>
+    <div class="chips" id="stream">
+      <div class="chip" data-s="文系">文系</div>
+      <div class="chip" data-s="理系">理系</div>
+    </div>
+    <label style="margin-top:10px">🎓 学部・専攻 <span class="opt">任意・学部別の配慮に反映</span></label>
+    <input type="text" id="faculty" placeholder="例）経済学部／文学部／情報工学科／看護学科">
+    <label style="margin-top:10px">🫧 メンタル配慮 <span class="opt">任意・本人を決めつけず“想定”として／繊細さに配慮〜自走重視</span></label>
+    <div class="chips" id="care">
+      <div class="chip" data-k="手厚め">手厚め（繊細さに配慮）</div>
+      <div class="chip" data-k="標準">標準</div>
+      <div class="chip" data-k="自走重視">自走重視（繊細ではない想定）</div>
+    </div>
+    <div style="border:2px dashed var(--line);border-radius:14px;padding:12px;margin-top:12px">
+      <div style="font-weight:900;color:var(--accent);font-size:13px;margin-bottom:6px">🧪 レッスン工程管理の設定 <span class="opt">「レッスン工程管理」を選んだとき使用</span></div>
+      <label>レッスン数 <span class="opt">1〜30・表の行を自動で増やします</span></label>
+      <input type="text" id="lessonCount" placeholder="例）8">
+      <label>レッスン名 <span class="opt">任意・1行＝1レッスン（入れると《テーマ》を置き換え）</span></label>
+      <textarea id="lessonNames" placeholder="例）&#10;AIの全体像と心構え&#10;プロンプト設計の基本&#10;実務ワークフロー化"></textarea>
+    </div>
+    <label style="margin-top:12px">ファイル名 <span class="opt">任意・空欄なら日時を自動</span></label>
+    <input type="text" id="fname" placeholder="例）AI活用コース_カリキュラム">
+    <div id="fnamePrev" style="font-size:11.5px;color:var(--sub);margin-top:4px"></div>
+
+    <div class="btnrow" style="margin-top:18px">
+      <button class="btn-primary" id="genBtn">🌆 設計する</button>
+      <button class="btn-ghost btn-sm" id="sampleBtn">サンプル</button>
+      <button class="btn-ghost btn-sm" id="clearBtn">クリア</button>
+    </div>
+    <div id="quickActions" class="btnrow" style="display:none;margin-top:14px;padding-top:14px;border-top:2px dashed var(--line)">
+      <span style="font-weight:900;color:var(--accent);align-self:center">⬇ ダウンロード：</span>
+      <button class="btn-primary btn-sm" id="qAll">📦 一式</button>
+      <button class="btn-ghost btn-sm" id="qCopy">📋 コピー（Notion貼付）</button>
+      <button class="btn-ghost btn-sm" id="qMd">.md</button>
+      <button class="btn-ghost btn-sm" id="qCsv">CSV</button>
+      <button class="btn-ghost btn-sm" id="qTxt">メモ(.txt)</button>
+      <button class="btn-pdf btn-sm" id="qPdf">🖨 PDF</button>
+    </div>
+
+    <details class="ai-box" id="aiBox" style="display:none">
+      <summary style="font-weight:900;color:var(--accent);cursor:pointer">🤖 AIで仕上げ（API: あり）</summary>
+      <p class="ai-note" style="margin-top:8px">ヘッダーの「🤖 API」をONにすると使えます。既定は<b>なし（オフライン）</b>で本体は完結。claude.ai のアーティファクト内なら内蔵APIで動作（キー不要）。下のキー欄は任意で<b>メモリ上のみ・保存しません</b>。</p>
+      <input type="password" id="apiKey" placeholder="（任意）APIキー / 空欄なら claude.ai 内蔵を使用" autocomplete="off" style="margin-bottom:10px">
+      <button class="btn-pdf btn-sm" id="aiBtn">✨ AIで肉付け</button>
+      <button class="btn-pdf btn-sm" id="aiSparBtn">🧱 AI壁打ち（時短）</button>
+      <button class="btn-pdf btn-sm" id="aiPersonaBtn">🧑‍🎤 AIでペルソナ</button>
+      <div id="aiStatus" style="font-size:12.5px;color:var(--sub);margin-top:8px"></div>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2 class="sec">🗂 Notion連携（DBひな形）</h2>
+    <p style="font-size:13px;color:var(--sub);margin:0 0 10px">Notionに取り込めるDBのひな形（8成果物タイプの行つき）。CSVを取り込めばDB化、設計コピーはページに貼り付け。各ページに本ツールの生成本文を入れて運用できます。</p>
+    <div class="btnrow">
+      <button class="btn-primary btn-sm" id="ntCsv">🗂 Notion DBひな形（CSV）</button>
+      <button class="btn-ghost btn-sm" id="ntCopy">📋 DB設計をコピー</button>
+    </div>
+  </section>
+
+  <details class="card howto-card" id="howtoCard" open>
+    <summary>📖 使い方（くわしく）</summary>
+    <h4 style="color:var(--accent);margin:12px 0 4px">① 3ステップ</h4>
+    <ol style="margin:4px 0 0;padding-left:20px">
+      <li><b>えらぶ</b>：上の「つくる成果物」から1つ選ぶ</li>
+      <li><b>入れる</b>：コース・テーマ名（必須）＋対象・ゴール・メモ（任意）</li>
+      <li><b>出す</b>：「🌆 設計する」→ 📋コピー（Notionへ）／.md・CSV・メモ・.html／🖨PDF／📦一式</li>
+    </ol>
+    <h4 style="color:var(--accent);margin:14px 0 4px">② つくれる成果物（8種）</h4>
+    <ul style="margin:4px 0 0;padding-left:20px">
+      <li>🧭 <b>コース設計</b>：学習ゴール／モジュール表／3シグナル／6ステップ</li>
+      <li>🎯 <b>1コマ授業設計</b>：説明→休憩→演習→ふりかえりのタイムボックス</li>
+      <li>✏️ <b>課題＋ルーブリック</b>：実務ベース課題＋3段階添削</li>
+      <li>🔁 <b>AIワークフロー</b>：Before→After／プロンプトの型／ガードレール</li>
+      <li>🧑‍🏫 <b>講師募集要項</b>：講師業務・カリキュラム制作・求める人材（固有名は《》）</li>
+      <li>🌱 <b>受講生フォロー</b>：3シグナル運用／つまずき対応／無理は禁物</li>
+      <li>🏗 <b>オリジナル教材開発</b>：要件定義→企画→設計→開発→納品＋見積り＋マイルストーン</li>
+      <li>🧪 <b>レッスン工程管理（PJ）</b>：要件定義→詳細設計→実装→テストで進捗管理</li>
+    </ul>
+    <h4 style="color:var(--accent);margin:14px 0 4px">③ レッスン工程管理（PJ）の使い方</h4>
+    <ul style="margin:4px 0 0;padding-left:20px">
+      <li>「🧪 レッスン工程管理」を選び、左の<b>レッスン数</b>を入れると、表の行が<b>その数だけ自動</b>で増えます（1〜30）</li>
+      <li><b>レッスン名</b>を1行ずつ入れると《テーマ》が置き換わります（任意）</li>
+      <li>各工程は 🔴未着手 / 🟡進行中 / 🟢完了 で更新。担当は<b>役割名のみ</b>（個人名は書かない）</li>
+      <li>テスト観点は <b>☐Pass ／ ☐Fail</b> のルーブリック。1つでもFailなら総合Fail → 不具合ログに起票して再テスト</li>
+    </ul>
+    <h4 style="color:var(--accent);margin:14px 0 4px">④ 出力・見た目</h4>
+    <ul style="margin:4px 0 0;padding-left:20px">
+      <li><b>書き出し</b>：📋コピー（Notion貼付で自動変換）／.md／CSV（表は【見出し】付き）／メモ.txt／.html／🖨PDF／📦一式</li>
+      <li><b>見た目</b>：テーマ 🌃紫夜景／💠ネオン／🌇黄昏、✨きらきらはOFFで停止（動きが苦手な方・印刷向け）</li>
+      <li><b>🗂 Notion連携</b>：CSVを取り込めばDB化、📋DB設計コピーをページに貼り付け</li>
+    </ul>
+    <h4 style="color:var(--accent);margin:14px 0 4px">⑤ 📝 履歴（作成者・作成日）の使い方</h4>
+    <ul style="margin:4px 0 0;padding-left:20px">
+      <li>ヘッダーの <b>📝 履歴</b> をONにすると、生成物の先頭に「作成者／作成日／最終更新」の<b>記録表</b>が付きます</li>
+      <li>ONの状態で再生成（または「🌆 設計する」）すると、その時刻で表が入ります。OFFにすると表は付きません</li>
+      <li>作成者は手入力欄（空欄でOK）。Notionに貼った後で埋めても大丈夫です</li>
+    </ul>
+    <h4 style="color:var(--accent);margin:14px 0 4px">⑥ 🤖 AI（API）の使い方</h4>
+    <ul style="margin:4px 0 0;padding-left:20px">
+      <li><b>既定はOFF（オフライン）</b>。本体は AI なしで完結します。使うときはヘッダーの <b>🤖 API</b> をON</li>
+      <li>ONにすると下部に AI パネルが開き、3つのボタンが使えます：<b>✨ 肉付け</b>（実務目線で追記）／<b>🧱 壁打ち</b>（鋭い問い・抜け漏れ・次の一手）／<b>🧑‍🎤 ペルソナ</b>（受講者像を生成）</li>
+      <li>動くのは <b>claude.ai のアーティファクト内のみ</b>（内蔵AIでキー不要）。単体で保存したHTMLでは無効です（その場合も本体機能はそのまま）</li>
+      <li>APIキー欄は<b>任意</b>。入れても<b>メモリ上だけで保存しません</b>。失敗時は ⚠ を出すだけで、生成済みの本文は壊しません</li>
+      <li>AIは入力（文系/理系・学部・キャリア・メンタル配慮・ゴール）を踏まえて出力します</li>
+    </ul>
+    <p style="margin:12px 0 0;font-size:12.5px;color:var(--sub)">🐰 設計思想：WHY→WHAT→HOW ／ 人ではなく仕組み ／ 事実と所感を分ける ／ ツール紹介で終わらせず“成果”まで伴走。社名・担当者名・受講生名などの固有名は《》で伏せます。</p>
+  </details>
+
+  <section class="card" id="outputCard" style="display:none">
+    <h2 class="sec">🌃 できあがり <span class="badge" id="metaBadge"></span>
+      <span style="margin-left:auto;display:inline-flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-ghost btn-sm" id="copyBtn">📋 コピー</button>
+        <button class="btn-ghost btn-sm" id="dlMd">.md</button>
+        <button class="btn-ghost btn-sm" id="dlCsv">CSV</button>
+        <button class="btn-ghost btn-sm" id="dlTxt">メモ</button>
+        <button class="btn-ghost btn-sm" id="dlHtml">.html</button>
+        <button class="btn-pdf btn-sm" id="pdfBtn">🖨 PDF</button>
+        <button class="btn-primary btn-sm" id="dlAll">📦 一式</button>
+      </span>
+    </h2>
+    <div id="output"></div>
+  </section>
+
+  <p class="foot"><span class="uu">AI教室うさうさ</span> 🌆🐰 教育設計ジェネレーター（IT研修講師向け）v2.1【PRO】 ／ 単一HTML・オフライン・外部依存なし<br>
+  人ではなく仕組み ／ WHY→WHAT→HOW ／ 面白きこともなき世を面白く</p>
+</div>
+
+<div class="self" id="selfBadge">セルフテスト…</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 装飾（ビル＋きらきら） ===== */
+(function(){var sk=document.getElementById("skyline");var d=document.getElementById("deco");if(!sk||!d)return;
+  var hs=[80,140,110,170,95,150,120,185,100,135,90,160,115];
+  for(var i=0;i<13;i++){var b=document.createElement("div");b.className="bldg"+(i%2?" alt":"");
+    b.style.height=hs[i]+"px";b.style.width=(24+(i%4)*7)+"px";b.style.animationDelay=(i*0.3)+"s";sk.appendChild(b);}
+  var st=["💎","🔷","🔶","✨","🌟"];
+  for(var j=0;j<16;j++){var s=document.createElement("div");s.className="spark";s.textContent=st[j%st.length];
+    s.style.left=(4+j*6)+"%";s.style.top=(6+(j%6)*9)+"%";s.style.animationDelay=(j*0.35)+"s";s.style.fontSize=(11+(j%3)*5)+"px";d.appendChild(s);}
+  /* ジュエルのボケ光球（幻想的・ぼかし・薄め・浮遊） */
+  var jewel=["#B16CFF","#4DA3FF","#36E0C8","#FFD24A","#FF6FD8","#8A7BFF"];
+  for(var o=0;o<7;o++){var orb=document.createElement("div");orb.className="orb";
+    var sz=80+(o%4)*55;orb.style.width=sz+"px";orb.style.height=sz+"px";
+    orb.style.left=(6+o*13)+"%";orb.style.top=(10+(o%5)*16)+"%";
+    orb.style.background="radial-gradient(circle at 40% 40%,"+jewel[o%jewel.length]+",transparent 70%)";
+    orb.style.animationDuration=(11+o*2)+"s";orb.style.animationDelay=(-o*2.5)+"s";d.appendChild(orb);}
+  var sh=document.createElement("div");sh.className="shimmer";d.appendChild(sh);
+  /* 流れて消える控えめな前景：提灯・ネオン記号がゆっくり横切ってフェード（邪魔しない） */
+  var dr=["🏮","✦","🀄","🏮","✦"];
+  for(var k=0;k<5;k++){var f=document.createElement("div");f.className="drift";f.textContent=dr[k%dr.length];
+    f.style.top=(16+k*15)+"%";f.style.fontSize=(14+(k%3)*6)+"px";
+    f.style.animationDuration=(26+k*5)+"s";f.style.animationDelay=(-k*7)+"s";d.appendChild(f);}
+})();
+
+/* ===== 小道具 ===== */
+function val(id){var e=document.getElementById(id);return e?e.value:"";}
+function esc(s){return String(s).replace(/[<>&"]/g,function(c){return {"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c];});}
+function pad(n){return (n<10?"0":"")+n;}
+function today(){var d=new Date();return d.getFullYear()+"/"+pad(d.getMonth()+1)+"/"+pad(d.getDate());}
+function nowHM(){var d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes());}
+function stamp(){var d=new Date();return ""+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"_"+pad(d.getHours())+pad(d.getMinutes());}
+function lines(t){return String(t||"").split(/\n/).map(function(s){return s.trim();}).filter(Boolean);}
+
+var TYPE_EMO={course:"🧭",lesson:"🎯",assign:"✏️",workflow:"🔁",recruit:"🧑‍🏫",support:"🌱",custom:"🏗",process:"🧪",timetable:"🗓",test:"📝",intake:"🌫",align:"🤝",rehearsal:"🎬",mtgin:"🏠",mtgout:"🏢",todo:"✔️"};
+var TYPE_TITLE={course:"コース設計（カリキュラム）",lesson:"1コマ授業設計",assign:"課題設計＋ルーブリック",workflow:"AIワークフロー整理",recruit:"講師・カリキュラム制作メンバー 募集要項",support:"受講生フォロー設計",custom:"オリジナル教材開発（クライアント企業向け）",process:"レッスン開発 工程管理（要件定義→詳細設計→実装→テスト）",timetable:"時間割（タイムテーブル）",test:"テスト（レベル別 答え・ヒント付き）",intake:"クライアントふんわり依頼メモ",align:"認識合わせ（しっかり理解100）",rehearsal:"事前練習・フィードバック会",mtgin:"内部MTG資料",mtgout:"外部MTG資料",todo:"関係者タスク・ToDo"};
+var TYPE_BASE={course:"コース設計",lesson:"授業設計",assign:"課題ルーブリック",workflow:"AIワークフロー",recruit:"講師募集要項",support:"受講生フォロー設計",custom:"オリジナル教材開発",process:"レッスン工程管理",timetable:"時間割",test:"テスト",intake:"ふんわり依頼メモ",align:"認識合わせ理解100",rehearsal:"事前練習FB会",mtgin:"内部MTG資料",mtgout:"外部MTG資料",todo:"タスクToDo"};
+
+var lastMarkdown="";
+var NOTION_ORDER=["course","lesson","assign","workflow","recruit","support","custom","process","timetable","test","intake","align","rehearsal","mtgin","mtgout","todo"];
+var NOTION_LABEL={course:"コース設計",lesson:"1コマ授業設計",assign:"課題＋ルーブリック",workflow:"AIワークフロー",recruit:"講師募集要項",support:"受講生フォロー",custom:"オリジナル教材開発",process:"レッスン工程管理",timetable:"時間割",test:"テスト",intake:"ふんわり依頼メモ",align:"認識合わせ",rehearsal:"事前練習FB会",mtgin:"内部MTG",mtgout:"外部MTG",todo:"タスクToDo"};
+function csvq(s){s=String(s);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+function buildNotionCsv(){
+  var rows=["名前,成果物タイプ,対象,想定時間,ステータス,作成者,メモ"];
+  NOTION_ORDER.forEach(function(k){rows.push([csvq(TYPE_EMO[k]+"【ひな型】"+NOTION_LABEL[k]),csvq(NOTION_LABEL[k]),"","","下書き","石黒（例）",csvq("本ツールで本文を生成して貼り付け")].join(","));});
+  return rows.join("\r\n");
+}
+function buildNotionSchemaMd(){
+  var m="# 🌆 教育設計 工房 DB（Notionひな形）\n\n";
+  m+="> このCSVをNotionで「インポート」するとデータベース化できます。下は列設計とひな型です。\n\n";
+  m+="## 列（プロパティ）\n- 名前（タイトル）\n- 成果物タイプ（セレクト："+NOTION_ORDER.map(function(k){return NOTION_LABEL[k];}).join("／")+"）\n- 対象（テキスト）\n- 想定時間（テキスト）\n- ステータス（セレクト：下書き／レビュー中／公開）\n- 作成者（テキスト・手入力）\n- 更新日（最終更新日時・自動）\n\n";
+  m+="## ひな型（8件）\n";
+  NOTION_ORDER.forEach(function(k){m+="- "+TYPE_EMO[k]+" 【ひな型】"+NOTION_LABEL[k]+"（成果物タイプ＝"+NOTION_LABEL[k]+" ／ ステータス＝下書き）\n";});
+  m+="\n## 使い方\n1. このCSVをNotionで「インポート」→ データベース化\n2. 「成果物タイプ」でグループ化した『ボードビュー』を作る\n3. 各ページに、本ツールで生成した本文を貼り付け（📋コピー）\n";
+  return m;
+}
+function currentType(){var el=document.querySelector("#types .ty.on");return el?el.getAttribute("data-h"):"course";}
+function collectInput(){
+  var focus=[];document.querySelectorAll("#focus .chip.on").forEach(function(c){focus.push(c.getAttribute("data-f"));});
+  var train=[];document.querySelectorAll("#train .chip.on").forEach(function(c){train.push(c.getAttribute("data-t"));});
+  var career=[];document.querySelectorAll("#career .chip.on").forEach(function(c){career.push(c.getAttribute("data-c"));});
+  var stream=[];document.querySelectorAll("#stream .chip.on").forEach(function(c){stream.push(c.getAttribute("data-s"));});
+  var care=[];document.querySelectorAll("#care .chip.on").forEach(function(c){care.push(c.getAttribute("data-k"));});
+  return {type:currentType(),course:val("course").trim(),audience:val("audience").trim(),goal:val("goal").trim(),
+    goalMin:val("goalMin").trim(),goalMax:val("goalMax").trim(),
+    hours:val("hours").trim(),memo:val("memo").trim(),focus:focus,train:train,career:career,
+    stream:stream,faculty:val("faculty").trim(),care:(care[0]||""),
+    lessonCount:val("lessonCount").trim(),lessonNames:lines(val("lessonNames"))};
+}
+function metaBlock(){
+  if(!document.getElementById("metaToggle").checked)return "";
+  return "| 作成者 | 作成日 | 最終更新 |\n|---|---|---|\n| 　 | "+today()+" | "+today()+" "+nowHM()+" |\n\n";
+}
+function header(emo,title,meta){return "# "+emo+" "+title+"\n\n> AI教室うさうさ（Skyline Edition v2.1【PRO】）生成 ／ "+meta+"\n\n"+metaBlock();}
+function focusNote(inp){if(!inp.focus||!inp.focus.length)return "";return "- 重視："+inp.focus.join("・")+"\n";}
+var CAREER_NOTE={
+  "新卒":"基礎・ビジネスマナー・心理的安全を厚めに（つまずき前提で伴走）",
+  "第二新卒":"前職経験を活かしつつ、キャッチアップと再現性を重視",
+  "現役":"応用・効率化・実務直結。既知は飛ばして深掘り",
+  "フリーランス":"受託前提：要件定義→見積り→納品まで自走できる設計"};
+function trainFlags(inp){var t=(inp&&inp.train)?inp.train:[];var up=t.indexOf("上流工程")>=0,down=t.indexOf("下流工程")>=0;if(!up&&!down){up=true;down=true;}return {up:up,down:down,label:(up&&down?"上流〜下流 通し":(up?"上流工程 中心":"下流工程 中心"))};}
+function ctx(inp){var s=focusNote(inp);var f=trainFlags(inp);s+="- 育成フォーカス："+f.label+"\n";
+  if(inp&&inp.career&&inp.career.length)s+="- 対象キャリア："+inp.career.join("・")+"\n";
+  if(inp&&inp.stream&&inp.stream.length)s+="- 文系/理系："+inp.stream.join("・")+"\n";
+  if(inp&&inp.faculty)s+="- 学部・専攻："+inp.faculty+"\n";
+  if(inp&&inp.care)s+="- メンタル配慮："+inp.care+"\n";
+  return s;}
+var STREAM_NOTE={
+  "文系":{strength:"概念・背景・文章理解が得意",stumble:"環境構築・エラー文・記号に身構えやすい",tip:"身近なたとえ＋手順の言語化＋小さく動かす成功体験"},
+  "理系":{strength:"論理・仕組み・数式に強い",stumble:"“なぜ業務で使うか”の腹落ちが薄いことがある",tip:"実務シナリオ・目的提示・自由度のある応用課題"}};
+var CARE_NOTE={
+  "手厚め":"不安に先回り。できたことを具体的に承認。『無理は禁物』を明示し、つまずきは仕組みで支える",
+  "標準":"3シグナルで見える化し、必要に応じて個別フォロー",
+  "自走重視":"答えを渡しすぎず、ヒントと問いで促す。ただし、つらさが続く様子なら迷わず手厚めに切替"};
+function personaBlock(inp){
+  var st=(inp&&inp.stream&&inp.stream.length)?inp.stream:[];
+  var careers=(inp&&inp.career&&inp.career.length)?inp.career.join("・"):"未指定";
+  var s="## 🧑‍🎤 想定ペルソナ（たたき台）\n";
+  s+="- 仮名：《Aさん》（※個人名は書かない・あくまで想定）\n";
+  s+="- 背景："+(st.length?st.join("・"):"文理混在")+(inp&&inp.faculty?(" ／ "+inp.faculty):"")+" ／ "+careers+"\n";
+  if(st.length){st.forEach(function(k){var n=STREAM_NOTE[k];if(n)s+="- "+k+"の傾向：強み＝"+n.strength+" ／ つまずき＝"+n.stumble+" ／ 効く伝え方＝"+n.tip+"\n";});}
+  else{s+="- 文系：たとえ＋手順の言語化が効く ／ 理系：実務シナリオ＋目的提示が効く（混在前提で両輪）\n";}
+  if(inp&&inp.care)s+="- メンタル配慮（想定）："+(CARE_NOTE[inp.care]||"")+"\n";
+  s+="- ※ メンタル配慮は本人を断定・ラベリングしない。つらさが続くときは励ましより“まず聞く”、休む・相談も選択肢。\n\n";
+  return s;}
+var TRAIN_UP=[["要件定義","“なぜ作るか”を言語化する力","業務課題からゴールを定義する演習"],["基本設計","課題を分解・構造化する力","構成図・モジュール分割の演習"],["企画・合意形成","関係者と認識を合わせる力","提案・レビュー会のロールプレイ"]];
+var TRAIN_DOWN=[["実装","手を動かして作り切る力","小さく作って動かすハンズオン"],["テスト","品質を担保する観点","テスト観点表・Pass/Failで確認"],["運用・保守","再現性・引き継ぎの力","手順化・ドキュメント化の演習"]];
+function trainBlock(inp){var f=trainFlags(inp);
+  var s="## 🎓 上流・下流の育成設計（"+f.label+"）\n| 区分 | 工程 | 育てたい力 | 演習例 | 到達(3シグナル) |\n|---|---|---|---|---|\n";
+  if(f.up)TRAIN_UP.forEach(function(r){s+="| 上流 | "+r[0]+" | "+r[1]+" | "+r[2]+" | 🔴/🟡/🟢 |\n";});
+  if(f.down)TRAIN_DOWN.forEach(function(r){s+="| 下流 | "+r[0]+" | "+r[1]+" | "+r[2]+" | 🔴/🟡/🟢 |\n";});
+  return s+"\n";}
+function careerBlock(inp){var cs=(inp&&inp.career)?inp.career:[];if(!cs.length)return "";
+  var s="## 🧑‍💼 対象キャリア別の調整\n";cs.forEach(function(c){s+="- "+c+"："+(CAREER_NOTE[c]||"")+"\n";});return s+"\n";}
+function goalsBlock(inp){
+  if(inp&&inp.type==="recruit")return "";
+  var mn=(inp&&inp.goalMin)?inp.goalMin:"";var mx=(inp&&inp.goalMax)?inp.goalMax:"";
+  if(!mn&&!mx)return "";
+  var std=(inp&&inp.goal)?inp.goal:"—";
+  return "## 🎯 ゴール設定（最低／標準／最高）\n| レベル | ゴール |\n|---|---|\n| 🟢 最低（必達） | "+(mn||"—")+" |\n| 🟡 標準 | "+std+" |\n| 🔵 最高（ストレッチ／任意） | "+(mx||"—")+" |\n\n> 🟢最低＝全員が必ず到達するライン。🔵最高＝余力のある人向けの挑戦目標（任意）。3シグナルと連動。\n\n";}
+
+/* ===== 各成果物 ===== */
+function genCourse(inp){
+  var c=inp.course||"AI活用コース";
+  var m=header("🧭",c+"：コース設計",(inp.audience?inp.audience+"向け":"IT研修")+(inp.hours?" / "+inp.hours:""));
+  m+="> 🧭 「ツールの使い方」で終わらせない。WHY→WHAT→HOW で“成果を出せる人材”まで設計します。\n\n";
+  m+="## 🎯 コースのねらい（WHY）\n- 育てたい姿："+(inp.goal||"AIを活用して実務で成果を出せる人材")+"\n- 対象："+(inp.audience||"文系・未経験〜中級")+"\n- 大切にすること：使い方だけでなく“成果”まで伴走／一人ひとりに寄り添う\n"+ctx(inp)+"\n"+goalsBlock(inp);
+  m+="## 🗺 学習ゴール（WHAT・できるようになること）\n- [ ] 業務課題をAIで分解・設計できる\n- [ ] 代表的AIツールを安全に使い分けできる\n- [ ] AIワークフローを自分で組み立て・改善できる\n- [ ] 実務想定の成果物を一人で仕上げられる\n\n";
+  m+="## 🧱 モジュール構成（HOW）\n| # | モジュール | ねらい | 主な演習 | 時間 |\n|---|---|---|---|---|\n| 1 | AIの全体像と心構え | 期待値と限界を知る | 事例で良し悪し判定 |  |\n| 2 | プロンプト設計の基本 | 役割→目的→制約→出力 | 自分の業務で1つ作る |  |\n| 3 | 実務ワークフロー化 | 手作業をAIで置換 | Before→After図解 |  |\n| 4 | 成果物づくり（実案件想定） | 一人で完成まで | ミニ案件を仕上げる |  |\n\n";
+  m+="## 📏 評価・到達確認（3シグナル）\n| シグナル | 状態 | 目安 |\n|---|---|---|\n| 🔴 | 要支援 | 手順を見ながら一部できる |\n| 🟡 | 成長中 | 補助があれば最後までできる |\n| 🟢 | 実務可 | 一人で成果物を出せる |\n\n";
+  m+=trainBlock(inp);
+  m+=careerBlock(inp);
+  m+=personaBlock(inp);
+  m+="## 🐰 うさうさ式・教え方の順序（6ステップ）\n1. 概要（なぜ学ぶ？）\n2. 用語\n3. 説明\n4. たとえ（うさうさラーメン店のように身近に）\n5. 正式には\n6. 現場で使うところ\n\n";
+  m+="## ⚠️ 設計の注意\n- ツール紹介で終わらせない。毎回「自分の業務で使う」課題を必ず入れる\n- 事実と所感を分けてフィードバックする\n\n---\n🌆 *学びを、成果に。*\n";
+  return m;
+}
+function genLesson(inp){
+  var c=inp.course||"この回";var unit=inp.hours||"90分";
+  var m=header("🎯",c+"：1コマ授業設計",(inp.hours?inp.hours:"90分")+"想定");
+  m+="> 🎯 1コマを“迷わない”タイムボックスに。説明→休憩→演習→ふりかえりの型。\n\n";
+  m+="## 🎯 この回のゴール\n- 受講後にできること："+(inp.goal||"学んだAI操作を自分の例で再現できる")+"\n"+ctx(inp)+"\n"+goalsBlock(inp);
+  m+="## ⏱ タイムボックス（"+unit+"の例）\n| 時間 | 内容 | 講師 | 受講生 |\n|---|---|---|---|\n| 0–25分 | 説明（6ステップ） | 講義・板書 | メモ・質問 |\n| 25–35分 | 休憩 |  |  |\n| 35–55分 | 演習（手を動かす） | 伴走・巡回 | 実装 |\n| 55–60分 | Q&A・ふりかえり | 回収 | 3シグナル自己申告 |\n\n";
+  m+="## 🧩 6ステップ教え方\n1. 概要 → 2. 用語 → 3. 説明 → 4. たとえ（うさうさラーメン店） → 5. 正式には → 6. 現場で使うところ\n\n";
+  m+="## 🙌 つまずき対応\n- 5分悩んだら質問でOK。エラーは“先生”。人ではなく仕組みで再発防止。\n\n";
+  m+="## 📏 到達確認\n- 🟢実務可 / 🟡成長中 / 🔴要支援 を自己申告 → 講師が確認\n\n---\n🌆 *小さく理解、確実に前へ。*\n";
+  return m;
+}
+function genAssign(inp){
+  var c=inp.course||"この課題";
+  var m=header("✏️",c+"：課題設計＋ルーブリック",(inp.audience?inp.audience+"向け":"実務ベース"));
+  m+="> ✏️ 「実務でやる形」に寄せた課題と、3段階の添削基準。\n\n";
+  m+="## 🎯 課題のねらい\n- "+(inp.goal||"学んだAI活用を、自分の業務に転用できる")+"\n"+ctx(inp)+"\n"+goalsBlock(inp);
+  m+="## 📝 課題（実務ベース）\n- シナリオ：自分の業務（または想定業務）でAIを使い、成果物を作る\n- 成果物：\n- 制約・条件：\n- 提出形式：\n\n";
+  m+="## ✅ 添削ルーブリック（3段階）\n| 観点 | 🔴 要支援 | 🟡 成長中 | 🟢 実務可 |\n|---|---|---|---|\n| 課題の理解 |  |  |  |\n| AI活用の適切さ |  |  |  |\n| 成果物の完成度 |  |  |  |\n| 再現性（手順化） |  |  |  |\n\n";
+  m+="## 💬 フィードバックの型\n- 事実→所感を分ける\n- 良い点を先に、改善は具体行動で1〜2点\n- 「次の一手」を必ず添える\n\n---\n🌆 *できた、を再現可能に。*\n";
+  return m;
+}
+function genWorkflow(inp){
+  var c=inp.course||"対象業務";
+  var m=header("🔁",c+"：AIワークフロー整理",(inp.audience?inp.audience+"向け":"実務"));
+  m+="> 🔁 「使い方」ではなく“流れ”で教える。Before→After で置き換えポイントを可視化。\n\n";
+  m+="## 🎯 対象業務\n- "+(inp.goal||"日々の定型業務をAIで効率化し、品質も上げる")+"\n"+ctx(inp)+"\n"+goalsBlock(inp);
+  m+="## 🔁 ワークフロー（Before→After）\n| 工程 | 手作業(Before) | AI活用(After) | 使うツール | 注意 |\n|---|---|---|---|---|\n|  |  |  |  |  |\n|  |  |  |  |  |\n\n";
+  m+="## 🧠 プロンプト設計の型\n- 役割 → 目的 → 入力 → 制約 → 出力形式\n\n";
+  m+="## 🛡 ガードレール（安全に使う）\n- 機密情報は入れない\n- 出力は必ず人が確認（ハルシネーション対策）\n- 判断の責任は人が持つ\n\n";
+  m+="## 📈 改善（仕組み化）\n- うまくいった型は“テンプレ化”して横展開\n- ログを残し、次回はそこから始める\n\n---\n🌆 *流れが分かれば、応用できる。*\n";
+  return m;
+}
+function genRecruit(inp){
+  var c=inp.course||"AI領域の新コース";
+  var m=header("🧑‍🏫","AI教室うさうさ：講師・カリキュラム制作メンバー 募集要項",(c));
+  m+="> 🧑‍🏫 "+c+"の拡大に伴い、講師・カリキュラム制作メンバーを募集します。\n\n";
+  m+="## 🌆 私たちが大切にしていること\n- 「AIツールの使い方」を教えるだけでなく、“AIを活用して成果を出せる人材を育てる”\n- 受講生一人ひとりに寄り添い、実務レベルで活躍できるスキル習得を支援する\n"+ctx(inp)+"\n"+goalsBlock(inp);
+  m+="## 🧑‍🏫 講師業務\n- オンライン授業（Zoom等）\n- 課題添削・フィードバック\n- 受講生サポート\n- AI活用方法のレクチャー\n\n";
+  m+="## 🧱 カリキュラム制作\n- AI関連教材の作成\n- 課題設計\n- 実務ベースの授業設計\n- AIワークフローの整理・構築\n- 既存研修の流用に留まらず、クライアント企業のニーズに合わせたオリジナル教材の企画・設計・開発（AI活用）\n\n";
+  m+="## 🙋 求める人材\n**必須**\n- 実務でAIツールを使い、成果につなげた経験\n- 人に教える・伴走することへの誠実さ（一人ひとりに寄り添える）\n- オンラインでわかりやすく説明できる（WHY→WHAT→HOWで話せる）\n\n**歓迎**\n- IT研修・スクール講師、カリキュラム制作の経験\n- クライアント企業の課題に合わせたオリジナル教材の受託開発（要件定義→企画→設計→開発）の経験\n- AI活用での教材制作（たたき台生成→レビュー→改善）の知見\n- 文系・未経験者への指導経験\n- プロンプト設計やAIワークフロー構築の実務知見\n\n**こんなマインドの方**\n- ツール紹介で終わらせず、受講生の“成果”にこだわれる\n- 事実と所感を分け、具体的で前向きなフィードバックができる\n- 受講生のつまずきを「人ではなく仕組み」で支えられる\n\n";
+  m+="## 📋 募集要項（記入欄）\n| 項目 | 内容 |\n|---|---|\n| 募集ポジション | 講師 ／ カリキュラム制作メンバー |\n| 雇用形態 | 《業務委託／契約 など》 |\n| 報酬 | 《　》 |\n| 勤務形態 | オンライン中心 |\n| 選考 | 《書類→面談→トライアル など》 |\n| 応募方法 | 《　》 |\n\n";
+  m+="> ※社名・担当者名・受講生名などの固有名は《》で伏せています。掲載時に置き換えてください。\n\n---\n🌆 *AIを、成果に変える教室へ。*\n";
+  return m;
+}
+function genSupport(inp){
+  var c=inp.course||"このコース";
+  var m=header("🌱",c+"：受講生フォロー設計",(inp.audience?inp.audience+"向け":"伴走設計"));
+  m+="> 🌱 つまずきを“仕組み”で支える。一人ひとりに寄り添い、成果まで伴走します。\n\n";
+  m+="## 🎯 ねらい\n- "+(inp.goal||"脱落させず、全員を実務レベルまで引き上げる")+"\n"+ctx(inp)+"\n"+goalsBlock(inp);
+  m+=personaBlock(inp);
+  if(inp.care)m+="## 🫧 サポートの構え（メンタル配慮："+inp.care+"）\n- "+(CARE_NOTE[inp.care]||"")+"\n- ※ 本人を決めつけない。様子を見て手厚さを上げ下げする。\n\n";
+  m+="## 🚦 3シグナル運用\n| シグナル | 状態 | 講師の動き |\n|---|---|---|\n| 🔴 要支援 | 手が止まりがち | 個別フォロー・分解して伴走 |\n| 🟡 成長中 | 補助があれば進む | ヒント中心・任せて見守る |\n| 🟢 実務可 | 一人でできる | 応用課題・メンター役を依頼 |\n\n";
+  m+="## 🆘 つまずき対応フロー\n1. 5分悩んだら質問OK（抱え込ませない）\n2. 一緒に切り分け（どこまで動いた？）\n3. 人ではなく仕組みで再発防止（チェックリスト化）\n\n";
+  m+="## 🗓 フォロー設計\n- 朝のひとこと（短く前向きに）\n- 質問チャネル（即レス目安を共有）\n- 1on1（隔週・主役は受講生）\n- ふりかえり（KPT／YWT）\n\n";
+  m+="## ⛑ 無理は禁物\n- つらさが続くときは、励ましより“まず聞く”。休む・相談も大切な選択肢です。\n\n---\n🌆 *ひとりにしない設計を。*\n";
+  return m;
+}
+function genCustom(inp){
+  var c=inp.course||"オリジナル教材";
+  var m=header("🏗",c+"：オリジナル教材開発（クライアント企業向け）",(inp.audience?inp.audience+"向け":"受託・AI活用"));
+  m+="> 🏗 既存研修の流用に留めない。クライアント企業の課題から、オーダーメイド教材を企画→設計→開発。AI活用で素早く・人がレビューで確かに。\n\n";
+  m+="## 🎯 ねらい（WHY）\n- "+(inp.goal||"クライアントの業務課題に直結した、成果の出る教材をつくる")+"\n"+ctx(inp)+"\n"+goalsBlock(inp);
+  m+="## 🔎 ① ニーズヒアリング（要件定義）\n| 項目 | 内容 |\n|---|---|\n| クライアント | 《社名》 |\n| 解決したい課題 |  |\n| 対象者・人数・前提知識 |  |\n| 到達ゴール（できるように） |  |\n| 制約（時間／形式／予算） |  |\n\n";
+  m+="## 🧭 ② 企画（学習設計）\n- 育てたい姿 / 学習ゴール（WHAT）\n- 既存研修との差分：流用せず、何を新規設計するか\n- 進め方の方針（WHY→WHAT→HOW）\n\n";
+  m+="## 🧱 ③ 設計（教材構成）\n| モジュール | ねらい | 形式（講義/演習/課題） | AI活用ポイント | 時間 |\n|---|---|---|---|---|\n|  |  |  |  |  |\n|  |  |  |  |  |\n\n";
+  m+="## 🛠 ④ 開発（制作）\n- 作る成果物：スライド／演習データ／課題／解説／評価ルーブリック\n- AI活用の流れ：AIでたたき台生成 → 人がレビュー → ブラッシュアップ\n- ガードレール：機密情報はAIに入れない／出力は必ず人が確認／出典・正確性をチェック\n\n";
+  m+="## ✅ ⑤ 納品・改善\n- 受け入れ基準（DoD）：到達ゴール・分量・体裁・再現性を満たす\n- レビュー観点：事実と所感を分け、具体的に\n- 実施後フィードバックで改善（テンプレ化して横展開）\n\n";
+  m+="## 💰 見積り（概算）\n| 項目 | 内容 | 工数(人日) | 金額 |\n|---|---|---|---|\n| 要件定義・ヒアリング | 課題整理・ゴール合意 | 《》 | 《》 |\n| 企画・設計 | 学習設計・教材構成 | 《》 | 《》 |\n| 教材開発（制作） | スライド/演習/課題作成（AI活用） | 《》 | 《》 |\n| レビュー・修正 | 内部+クライアント確認 | 《》 | 《》 |\n| 納品・引き継ぎ | 納品物・運用手順 | 《》 | 《》 |\n| 合計 | — | 《》 | 《》 |\n\n";
+  m+="> ※金額・工数は《》のまま。確定後に置き換えてください（推測で埋めない）。\n\n";
+  m+="## 🗓 スケジュール（マイルストーン）\n| MS | マイルストーン | 内容 | 目安 | 成果物 | 状態 |\n|---|---|---|---|---|---|\n| M1 | 要件確定 | ヒアリング・要件定義 | 《》 | 要件メモ | 🔴 |\n| M2 | 設計レビュー | 企画・教材構成の合意 | 《》 | 設計書 | 🔴 |\n| M3 | 開発（初稿） | 教材一式の初稿（AI活用） | 《》 | 教材初稿 | 🔴 |\n| M4 | レビュー・修正 | クライアント確認→改善 | 《》 | 修正版 | 🔴 |\n| M5 | 納品 | 納品・引き継ぎ | 《》 | 納品物一式 | 🔴 |\n\n";
+  m+="> 状態は 🔴未着手 / 🟡進行中 / 🟢完了 で更新。目安は《》のまま記入欄として残しています。\n\n";
+  m+="## ⚠️ 注意\n- 社名・担当者名・受講生名などの固有名は《》で伏せる\n- 機密情報の取り扱いに注意（AIへの入力可否をクライアントと合意）\n\n---\n🌆 *課題から、オーダーメイドの学びを。*\n";
+  return m;
+}
+function genProcess(inp){
+  var c=inp.course||"このコース";
+  var m=header("🧪",c+"：レッスン開発 工程管理（PJ）",(inp.hours?inp.hours:"テスト工程風で管理"));
+  m+="> 🧪 レッスン作りを“ソフト開発の工程”で管理。要件定義→詳細設計→実装→テストの4工程で、抜け漏れと属人化を防ぐ（人ではなく仕組み）。\n\n";
+  m+="## 🎯 ねらい\n- "+(inp.goal||"思いつきでなく工程で、品質の揃ったレッスンを量産できる")+"\n"+ctx(inp)+"\n"+goalsBlock(inp);
+  m+="## 🧭 工程の定義（テスト工程風）\n| 工程 | レッスンに当てはめると | 完了の目安（DoD） |\n|---|---|---|\n| 要件定義 | 学習ゴール・対象・評価を決める | ゴールと到達基準が言語化できた |\n| 詳細設計 | 構成・タイムボックス・教材一覧 | スライド見出し／演習が決まった |\n| 実装 | スライド・演習・課題を作る | 教材一式が揃った |\n| テスト | リハーサル・誤り確認・所要時間計測 | 模擬授業で時間内に通った |\n\n";
+  // レッスン行をレッスン数／レッスン名から自動生成
+  var names=(inp.lessonNames&&inp.lessonNames.length)?inp.lessonNames.slice(0):[];
+  var n=parseInt(inp.lessonCount,10);if(isNaN(n))n=names.length||3;n=Math.max(1,Math.min(30,n));
+  if(names.length>n)n=names.length;
+  var roles=["メイン講師","サブ講師","《役割》"];
+  m+="## 📋 レッスン工程管理表（全"+n+"レッスン）\n| レッスン | 要件定義 | 詳細設計 | 実装 | テスト | 状態 | 担当（役割） |\n|---|---|---|---|---|---|---|\n";
+  for(var i=0;i<n;i++){var theme=names[i]?names[i]:"《テーマ》";
+    m+="| 第"+(i+1)+"回 "+theme+" | 🔴 | 🔴 | 🔴 | 🔴 | 未着手 | "+roles[i%roles.length]+" |\n";}
+  m+="\n> 各工程は 🔴未着手 / 🟡進行中 / 🟢完了 で更新。状態は全体の進捗（未着手／設計中／実装中／テスト中／完了）。\n\n";
+  m+="## ✅ テスト観点（合否チェック・Pass/Fail ルーブリック）\n| 観点 | Pass条件 | 判定 | 備考 |\n|---|---|---|---|\n";
+  m+="| 学習ゴール整合 | ゴールに沿っている（要件トレーサビリティ） | ☐Pass ／ ☐Fail |  |\n";
+  m+="| 6ステップ成立 | 概要→用語→説明→たとえ→正式→現場が通る | ☐Pass ／ ☐Fail |  |\n";
+  m+="| 所要時間 | 演習・全体が時間内に収まる | ☐Pass ／ ☐Fail |  |\n";
+  m+="| つまずき先回り | 主要なつまずきに説明がある | ☐Pass ／ ☐Fail |  |\n";
+  m+="| 事実確認 | 誤り・古い情報がない | ☐Pass ／ ☐Fail |  |\n";
+  m+="| 到達確認 | 3シグナルで判定できる設計 | ☐Pass ／ ☐Fail |  |\n";
+  m+="| 総合判定 | 上記すべて Pass | ☐Pass ／ ☐Fail |  |\n\n";
+  m+="> 1つでも Fail があれば総合は Fail。Fail は下の不具合ログに起票→修正→再テスト。\n\n";
+  m+="## 🐞 不具合・改善ログ（バグ票風）\n| ID | 区分 | 内容 | 重要度 | 対応状態 |\n|---|---|---|---|---|\n| L-001 | 内容/構成/時間 |  | 高/中/低 | 🔴 |\n| L-002 |  |  |  | 🔴 |\n\n";
+  m+="## 🔁 進め方（イテレーション）\n1. 1レッスン＝1チケット。要件→設計→実装→テストを小さく回す\n2. テストで Fail が出たらログに起票→修正→再テスト\n3. レビューはメイン講師→必要に応じて上長（役割名で運用）\n\n";
+  m+="## ⚠️ 注意\n- 担当・レビュアは役割名で記載（メイン講師／サブ講師／上長／レビュア等）。個人名は書かない\n- 未確定はテーマ・役割とも《》で伏せる\n\n---\n🌆 *レッスンも、工程で確かに。*\n";
+  return m;
+}
+function genTimetable(inp){
+  var c=inp.course||"このコース";
+  var m=header("🗓",c+"：時間割（タイムテーブル）",(inp.hours?inp.hours:"1日の流れ"));
+  m+="> 🗓 1日（1回）の流れを“迷わない”形に。説明→演習→ふりかえりを時間で配分。\n\n";
+  m+="## 🎯 ねらい\n- "+(inp.goal||"時間内に学び切り、演習で手を動かせる配分にする")+"\n"+ctx(inp)+"\n"+goalsBlock(inp);
+  var names=(inp.lessonNames&&inp.lessonNames.length)?inp.lessonNames.slice(0):[];
+  var nP=names.length?Math.min(names.length,8):4;
+  var roles=["メイン講師","サブ講師","《役割》"];
+  var start=9*60+30; // 09:30
+  function hhmm(t){return pad(Math.floor(t/60))+":"+pad(t%60);}
+  m+="## 🗓 時間割\n| 時限 | 時間 | 内容 | 形式 | 担当（役割） |\n|---|---|---|---|---|\n";
+  var t=start;
+  for(var i=0;i<nP;i++){
+    var topic=names[i]?names[i]:"《テーマ"+(i+1)+"》";
+    m+="| "+(i+1)+" | "+hhmm(t)+"–"+hhmm(t+50)+" | "+topic+" | "+(i===0?"説明＋演習":(i%2?"演習":"説明＋演習"))+" | "+roles[i%roles.length]+" |\n";
+    t+=50;
+    if(i===Math.floor(nP/2)-1){ m+="| — | "+hhmm(t)+"–"+hhmm(t+45)+" | 昼休み |  |  |\n"; t+=45; }
+    else { m+="| — | "+hhmm(t)+"–"+hhmm(t+10)+" | 休憩 |  |  |\n"; t+=10; }
+  }
+  m+="| — | "+hhmm(t)+"–"+hhmm(t+15)+" | ふりかえり（3シグナル自己申告） | 回収 | メイン講師 |\n\n";
+  m+="## 🧳 持ち物・準備\n- PC・配布資料・事前課題（あれば）\n- AI利用の可否・ルール（機密情報は入れない）\n\n";
+  m+="## ⚠️ 注意\n- 時間は目安。演習が押したら休憩で調整\n- 担当は役割名で（個人名は書かない）。未確定は《》\n\n---\n🌆 *迷わない一日の流れを。*\n";
+  return m;
+}
+function genTest(inp){
+  var c=inp.course||"このコース";
+  var m=header("📝",c+"：テスト（レベル別 答え・ヒント付き）",(inp.audience?inp.audience+"向け":"理解度チェック"));
+  m+="> 📝 理解度チェック。レベル別に答え・ヒントを用意し、つまずきに合わせて段階的に出す。\n\n";
+  m+="## 🎯 ねらい・出題範囲\n- "+(inp.goal||"学んだ内容を、自分で説明・再現できるか確認する")+"\n"+ctx(inp)+"\n"+goalsBlock(inp);
+  var lv=["🟢基礎","🟢基礎","🟡標準","🟡標準","🔵応用","🔵応用"];
+  m+="## 📝 問題（全"+lv.length+"問）\n| No | 問題 | レベル | 配点 |\n|---|---|---|---|\n";
+  for(var i=0;i<lv.length;i++){m+="| "+(i+1)+" | 《問題文》 | "+lv[i]+" | 　 |\n";}
+  m+="\n## 💡 レベル別ヒント（段階的に出す）\n| No | 🟢 やさしいヒント | 🟡 ふつうヒント | 🔵 攻めヒント |\n|---|---|---|---|\n";
+  for(var j=0;j<lv.length;j++){m+="| "+(j+1)+" |  |  |  |\n";}
+  m+="\n## ✅ 解答・解説（レベル別の答え）\n| No | 解答 | 解説（なぜそうなるか） | つまずきの先回り |\n|---|---|---|---|\n";
+  for(var k=0;k<lv.length;k++){m+="| "+(k+1)+" |  |  |  |\n";}
+  m+="\n## 🚦 採点と次の一手（3シグナル）\n| 判定 | 目安 | 次の一手 |\n|---|---|---|\n| 🟢 実務可 | ほぼ正答（応用も可） | 応用課題・メンター役 |\n| 🟡 成長中 | 基礎〜標準は正答 | 標準を反復し応用へ |\n| 🔴 要支援 | 基礎でつまずく | ヒント①から個別フォロー |\n\n";
+  m+="## ⚠️ 注意\n- 答えを写すためでなく“つまずきの発見”のため。ヒントは🟢→🟡→🔵の順で段階的に\n- 固有名・機密は《》で伏せる\n\n---\n🌆 *わかったを、確かめる。*\n";
+  return m;
+}
+function genIntake(inp){
+  var c=inp.course||"今回の依頼";
+  var m=header("🌫",c+"：クライアントふんわり依頼メモ",(inp.audience?inp.audience+"向け":"聞いたまま受け止め"));
+  m+="> 🌫 まずは“ふんわり”のまま受け止める。聞いたことをそのままメモ → あとで認識合わせ（理解100）へ。\n\n";
+  m+="## 🗒 ふんわり依頼メモ（聞いたまま）\n- 依頼者：《役割／社名は《》》\n- 言われたこと（ニュアンスのまま）：\n- ねらい・背景（らしい）：\n- 対象・規模（らしい）：\n- 期日・予算（言ってた範囲）：\n- 温度感・こだわり：\n"+ctx(inp)+"\n";
+  m+="## ❓ もやっと（未確定・要確認）\n- [ ] 誰のため？（対象）\n- [ ] 何ができたらゴール？（到達）\n- [ ] いつまで？どのくらい？（期日・規模）\n- [ ] 形式は？（オンライン／集合／教材）\n- [ ] 既存研修の流用？それともオリジナル？\n- [ ] 予算・体制は？\n\n";
+  m+="## ➡️ 次アクション\n- この後「🤝 認識合わせ（理解100）」で、もやっとを1つずつ埋める\n\n";
+  m+="## ⚠️ 注意\n- ふんわりのままでOK。事実と所感を分ける。社名・担当者名は《》で伏せる\n\n---\n🌆 *まず、受け止める。*\n";
+  return m;
+}
+function genAlign(inp){
+  var c=inp.course||"今回の依頼";
+  var m=header("🤝",c+"：認識合わせ（しっかり理解100）",(inp.audience?inp.audience+"向け":"要件の確定"));
+  m+="> 🤝 “ふんわり”を“しっかり”へ。認識のズレを潰し、理解度100%で握る。\n\n";
+  m+="## 🎯 確定した要件（言語化）\n- "+(inp.goal||"目的・対象・ゴール・期日・形式・成果物を具体で確定する")+"\n"+ctx(inp)+"\n"+goalsBlock(inp);
+  m+="| 項目 | 確定内容 |\n|---|---|\n| 目的（なぜ） |  |\n| 対象・規模 |  |\n| 到達ゴール（できるように） |  |\n| 期日・分量 |  |\n| 形式 |  |\n| 制約・前提 |  |\n| 成果物 |  |\n\n";
+  m+="## ❓ 確認質問（ズレを潰す）\n- 「○○とは具体的に △△ の理解で合っていますか？」\n- 「優先順位は A＞B＞C で良いですか？」\n- 「これは今回のスコープ外、で合意できますか？」\n\n";
+  m+="## 🧱 前提・スコープ（明示）\n- 含む：\n- 含まない（スコープ外）：\n- 前提（崩れたら見直し）：\n\n";
+  m+="## ✅ 認識合わせチェック（理解100の条件）\n- [ ] 目的・ゴールを“自分の言葉”で言い換えて合意できた\n- [ ] 対象・規模・期日・形式が数字／具体で確定した\n- [ ] スコープ内外の線引きに合意した\n- [ ] 成果物と受け入れ基準（DoD）に合意した\n- [ ] リスク・前提を共有した\n- [ ] 議事メモを相手と相互確認した\n\n";
+  m+="## 📝 合意メモ（クローズ）\n- 決定事項：\n- 宿題（誰が・いつまで／役割名で）：\n- 次回：\n\n";
+  m+="## ⚠️ 注意\n- 推測で埋めない（未確定は《》）。事実と所感を分ける。固有名は役割名／《》\n\n---\n🌆 *ズレをゼロに、理解を100に。*\n";
+  return m;
+}
+function genRehearsal(inp){
+  var c=inp.course||"このレッスン";
+  var m=header("🎬",c+"：事前練習・フィードバック会",(inp.hours?inp.hours:"本番前リハ"));
+  m+="> 🎬 本番前のリハーサル＋フィードバック会。通して → 計って → 直す。心理的安全を保って。\n\n";
+  m+="## 🎯 ねらい\n- "+(inp.goal||"本番で時間内に・わかりやすく届くか、事前に確かめて整える")+"\n"+ctx(inp)+"\n"+goalsBlock(inp);
+  m+="## 🎬 進め方（タイムボックス）\n| 時間 | 内容 |\n|---|---|\n| 0–5分 | ねらい共有・観点合わせ |\n| 5–25分 | 通しリハーサル（本番想定） |\n| 25–35分 | 計測（所要時間・つまずき箇所） |\n| 35–50分 | フィードバック（事実→所感） |\n| 50–60分 | 直す優先順位・次アクション |\n\n";
+  m+="## 👀 チェック観点\n- [ ] 時間内に収まるか（計測する）\n- [ ] 6ステップ（概要→用語→説明→たとえ→正式→現場）が成立\n- [ ] つまずきへの先回りがあるか\n- [ ] 誤り・古い情報がないか（事実確認）\n- [ ] 声・間・画面共有の見やすさ\n\n";
+  m+="## 💬 フィードバックの型（人を責めない）\n- 事実→所感を分ける\n- 良い点を先に、改善は具体行動で1〜2点（必ず「次の一手」）\n- 担当・レビュアは役割名で（個人名は書かない）\n\n";
+  m+="## 🐞 直すことリスト（優先度）\n| 項目 | 重要度 | 対応状態 |\n|---|---|---|\n|  | 高/中/低 | 🔴 |\n|  |  | 🔴 |\n\n";
+  m+="## ⚠️ 注意\n- リハは“粗探し”でなく“良くする場”。心理的安全を保つ（無理は禁物）\n\n---\n🌆 *通して、計って、よくする。*\n";
+  return m;
+}
+function genMtgIn(inp){
+  var c=inp.course||"内部MTG";
+  var m=header("🏠",c+"：内部MTG資料",(inp.hours?inp.hours:"メイン・サブ・上長"));
+  m+="> 🏠 内部MTG（メイン／サブ／上長で握る）。短く・決めて・残す。\n\n";
+  m+="## 🗓 開催情報\n- 目的："+(inp.goal||"進捗共有と意思決定")+"\n- 日時：《》\n- 参加（役割）：メイン講師・サブ講師・上長\n"+ctx(inp)+"\n";
+  m+="## 📋 アジェンダ（タイムボックス）\n| 時間 | 議題 | 担当（役割） | 目的（共有/相談/決定） |\n|---|---|---|---|\n| 0–5分 | 前回の宿題確認 | メイン講師 | 共有 |\n| 5–20分 | 進捗・課題 | サブ講師 | 相談 |\n| 20–30分 | 意思決定が要る論点 | 上長 | 決定 |\n\n";
+  m+="## 🧩 論点・決めたいこと\n- [ ] \n- [ ] \n\n";
+  m+="## 🚦 ステータス共有（3シグナル）\n- 受講生・制作物の状況を 🔴要支援 / 🟡成長中 / 🟢実務可 で共有\n- 3回連続でつまずく場合は上長へエスカレーション\n\n";
+  m+="## ✅ 決定事項・宿題（ToDo）\n| 決定／宿題 | 担当（役割） | 期日 |\n|---|---|---|\n|  | メイン講師 |  |\n|  | サブ講師 |  |\n\n";
+  m+="## ⚠️ 注意\n- 役割名で記載（個人名は書かない）。事実と所感を分ける。未確定は《》\n\n---\n🌆 *短く、決めて、残す。*\n";
+  return m;
+}
+function genMtgOut(inp){
+  var c=inp.course||"外部MTG";
+  var m=header("🏢",c+"：外部MTG資料",(inp.audience?inp.audience+"向け":"クライアント・関係者向け"));
+  m+="> 🏢 外部MTG（クライアント・関係者向け）。失礼なく・わかりやすく・合意を残す。\n\n";
+  m+="## 🗓 開催情報\n- 目的："+(inp.goal||"ご報告・ご相談と合意形成")+"\n- 日時：《》\n- ご出席（役割）：客先担当・関係者 ／ 当方：メイン講師・上長\n"+ctx(inp)+"\n";
+  m+="## 🧭 アジェンダ\n| No | 議題 | 説明者（役割） | 目的 |\n|---|---|---|---|\n| 1 | 本日のゴール共有 | メイン講師 | 共有 |\n| 2 | ご報告・ご提案 | メイン講師 | 提案 |\n| 3 | ご相談・確認 | 上長 | 相談 |\n\n";
+  m+="## 📊 ご報告・ご提案\n- 現状：\n- ご提案：\n- 期待できること（数値は《》で確定後に）：\n\n";
+  m+="## ❓ ご相談・確認事項\n- [ ] \n- [ ] \n\n";
+  m+="## ✅ 本日の合意・宿題\n| 合意／宿題 | 担当（役割） | 期日 |\n|---|---|---|\n|  | 当方（メイン講師） |  |\n|  | 先方（客先担当） |  |\n\n";
+  m+="## 🙇 持ち帰り・次回\n- 持ち帰り：\n- 次回：《》\n\n";
+  m+="## ⚠️ 注意\n- 社名・担当者名は《》で伏せる。断定せず確定情報のみ。事実と所感を分ける\n\n---\n🌆 *わかりやすく、合意を残す。*\n";
+  return m;
+}
+function genTodo(inp){
+  var c=inp.course||"タスク・ToDo";
+  var m=header("✔️",c+"：関係者タスク・ToDo",(inp.hours?inp.hours:"役割別"));
+  m+="> ✔️ メイン／サブ／上長／関係者でタスクを見える化。誰が・何を・いつまで。\n\n";
+  m+="## 🎯 ねらい\n- "+(inp.goal||"抜け漏れなく、役割で分担して前に進める")+"\n"+ctx(inp)+"\n"+goalsBlock(inp);
+  m+="## ✔️ タスク・ToDo（役割別）\n| タスク | 担当（役割） | 期日 | 優先 | 状態 |\n|---|---|---|---|---|\n| 《タスク》 | メイン講師 |  | 高 | 🔴 |\n| 《タスク》 | サブ講師 |  | 中 | 🔴 |\n| 《タスク》 | 上長 |  | 中 | 🔴 |\n| 《タスク》 | 関係者（客先担当・人事 等） |  | 低 | 🔴 |\n\n> 状態：🔴未着手 / 🟡進行中 / 🟢完了\n\n";
+  m+="## 🧑‍🤝‍🧑 役割別サマリ\n- メイン講師：主担当・進行・対外窓口\n- サブ講師：制作・伴走・補助\n- 上長：レビュー・意思決定・エスカレーション先\n- 関係者：確認・情報提供（客先担当・人事 等）\n\n";
+  m+="## 🆘 エスカレーション\n- ブロッカーや3回連続のつまずきは上長へ。必要に応じて人事担当へ\n\n";
+  m+="## ⚠️ 注意\n- 担当は役割名で（個人名は書かない）。未確定は《》\n\n---\n🌆 *誰が・何を・いつまで。*\n";
+  return m;
+}
+function generateMarkdown(inp){
+  switch(inp.type){
+    case"lesson":return genLesson(inp);case"assign":return genAssign(inp);
+    case"workflow":return genWorkflow(inp);case"recruit":return genRecruit(inp);
+    case"support":return genSupport(inp);case"custom":return genCustom(inp);
+    case"process":return genProcess(inp);
+    case"timetable":return genTimetable(inp);case"test":return genTest(inp);
+    case"intake":return genIntake(inp);case"align":return genAlign(inp);case"rehearsal":return genRehearsal(inp);
+    case"mtgin":return genMtgIn(inp);case"mtgout":return genMtgOut(inp);case"todo":return genTodo(inp);
+    default:return genCourse(inp);
+  }
+}
+
+/* ===== Markdown → HTML ===== */
+function inlineMd(t){return esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");}
+function mdToHtml(md){var L=md.split(/\n/),h="",i=0;
+  while(i<L.length){var ln=L[i];
+    if(/^\|/.test(ln)&&/^\|[\s:|-]+\|?$/.test(L[i+1]||"")){
+      var head=ln.split("|").slice(1,-1).map(function(s){return s.trim();});i+=2;var rows=[];
+      while(i<L.length&&/^\|/.test(L[i])){rows.push(L[i].split("|").slice(1,-1).map(function(s){return s.trim();}));i++;}
+      h+="<table><thead><tr>"+head.map(function(x){return "<th>"+inlineMd(x)+"</th>";}).join("")+"</tr></thead><tbody>";
+      rows.forEach(function(r){h+="<tr>"+r.map(function(c){return "<td>"+inlineMd(c)+"</td>";}).join("")+"</tr>";});
+      h+="</tbody></table>";continue;}
+    if(/^### /.test(ln)){h+="<h4>"+inlineMd(ln.slice(4))+"</h4>";i++;continue;}
+    if(/^## /.test(ln)){h+="<h3>"+inlineMd(ln.slice(3))+"</h3>";i++;continue;}
+    if(/^# /.test(ln)){h+="<h2 style='color:var(--accent)'>"+inlineMd(ln.slice(2))+"</h2>";i++;continue;}
+    if(/^> /.test(ln)){h+="<blockquote>"+inlineMd(ln.slice(2))+"</blockquote>";i++;continue;}
+    if(/^---/.test(ln)){h+="<hr>";i++;continue;}
+    if(/^[-*] \[ \]/.test(ln)){h+="<div>☐ "+inlineMd(ln.replace(/^[-*] \[ \]\s*/,""))+"</div>";i++;continue;}
+    if(/^[-*] \[x\]/i.test(ln)){h+="<div>☑ "+inlineMd(ln.replace(/^[-*] \[x\]\s*/i,""))+"</div>";i++;continue;}
+    if(/^[-*] /.test(ln)){var items=[];while(i<L.length&&/^[-*] /.test(L[i])){items.push(inlineMd(L[i].replace(/^[-*] /,"")));i++;}
+      h+="<ul>"+items.map(function(x){return "<li>"+x+"</li>";}).join("")+"</ul>";continue;}
+    if(/^\d+\. /.test(ln)){var oi=[];while(i<L.length&&/^\d+\. /.test(L[i])){oi.push(inlineMd(L[i].replace(/^\d+\.\s*/,"")));i++;}
+      h+="<ol>"+oi.map(function(x){return "<li>"+x+"</li>";}).join("")+"</ol>";continue;}
+    if(ln.trim()===""){i++;continue;}
+    h+="<p>"+inlineMd(ln)+"</p>";i++;}
+  return h;}
+
+/* ===== Markdown → CSV（スキーマ準拠） ===== */
+function mdToCsv(md){var q=function(s){s=String(s).replace(/\*\*(.+?)\*\*/g,"$1");return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+  var L=md.split(/\n/),out=[],i=0,section="",buf=[];
+  var flush=function(){if(!buf.length)return;out.push(q("【"+(section||"項目")+"】"));out.push("区分,項目,チェック");
+    buf.forEach(function(it){out.push([q(section||"項目"),q(it.t),q(it.c)].join(","));});out.push("");buf=[];};
+  while(i<L.length){var ln=L[i];
+    if(/^#{1,3} /.test(ln)){flush();section=ln.replace(/^#{1,3} /,"").trim();i++;continue;}
+    if(/^\|/.test(ln)&&/^\|[\s:|-]+\|?$/.test(L[i+1]||"")){flush();
+      out.push(q("【"+(section||"表")+"】"));
+      out.push(L[i].split("|").slice(1,-1).map(function(c){return q(c.trim());}).join(","));i+=2;
+      while(i<L.length&&/^\|/.test(L[i])){out.push(L[i].split("|").slice(1,-1).map(function(c){return q(c.trim());}).join(","));i++;}
+      out.push("");continue;}
+    if(/^\d+\. /.test(ln)){buf.push({t:ln.replace(/^\d+\.\s*/,""),c:""});i++;continue;}
+    if(/^[-*] /.test(ln)){var t=ln.replace(/^[-*] /,""),c="";
+      if(/^\[ \]/.test(t)){c="未";t=t.replace(/^\[ \]\s*/,"");}else if(/^\[x\]/i.test(t)){c="済";t=t.replace(/^\[x\]\s*/i,"");}
+      buf.push({t:t,c:c});i++;continue;}
+    i++;}
+  flush();return out.join("\r\n").replace(/(\r\n)+$/,"");}
+
+/* ===== Markdown → メモ(.txt) ===== */
+function mdToText(md){return md.split(/\n/).map(function(ln){
+    if(/^### /.test(ln))return "  ● "+ln.slice(4);
+    if(/^## /.test(ln))return "■ "+ln.slice(3);
+    if(/^# /.test(ln))return "【"+ln.slice(2)+"】";
+    if(/^> /.test(ln))return "» "+ln.slice(2);
+    if(/^---/.test(ln))return "------------------------------";
+    return ln.replace(/^[-*] \[ \]\s*/,"  □ ").replace(/^[-*] \[x\]\s*/i,"  ■ ").replace(/^[-*] /,"  ・ ");
+  }).join("\r\n").replace(/\*\*(.+?)\*\*/g,"$1");}
+
+/* ===== 出力・ファイル ===== */
+function buildFilename(ext){var custom=val("fname").trim();
+  var base=custom?custom.replace(/[\\/:*?"<>|]+/g,"_"):(TYPE_BASE[currentType()]+"_"+stamp());
+  return base+ext;}
+function refreshFnamePreview(){var p=document.getElementById("fnamePrev");if(p)p.textContent="保存名の例： "+buildFilename(".md");}
+function download(fn,text,mime){var b=new Blob([text],{type:mime});var u=URL.createObjectURL(b);
+  var a=document.createElement("a");a.href=u;a.download=fn;a.click();setTimeout(function(){URL.revokeObjectURL(u);},1000);}
+function fullHtmlDoc(){return "<!DOCTYPE html><html lang='ja'><head><meta charset='UTF-8'><title>"+esc(buildFilename(""))+"</title>"+
+  "<style>body{font-family:'Hiragino Maru Gothic ProN','Yu Gothic UI',sans-serif;max-width:820px;margin:28px auto;padding:0 18px;color:#241A49;line-height:1.7}"+
+  "h2{color:#7A1FAF}h3{border-left:6px solid #C04BFF;padding-left:10px;color:#7A1FAF}h4{color:#1aa890}"+
+  "table{border-collapse:collapse;width:100%}th,td{border:1px solid #d9c8f5;padding:6px 9px}th{background:#efe3ff}"+
+  "blockquote{background:#efe3ff;border-left:5px solid #C04BFF;border-radius:10px;padding:10px 14px}</style></head>"+
+  "<body>"+mdToHtml(lastMarkdown)+"</body></html>";}
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("show");},1900);}
+function renderOutput(md){lastMarkdown=md;document.getElementById("output").innerHTML=mdToHtml(md);
+  var card=document.getElementById("outputCard");card.style.display="block";
+  var qa=document.getElementById("quickActions");if(qa)qa.style.display="flex";
+  document.getElementById("metaBadge").textContent=(TYPE_EMO[currentType()]||"")+" 生成";
+  refreshFnamePreview();if(card.scrollIntoView)card.scrollIntoView({behavior:"smooth",block:"start"});}
+function doGenerate(){var inp=collectInput();
+  if(!inp.course){toast("コース・テーマ名だけ入れてね 🌆");var e=document.getElementById("course");if(e&&e.focus)e.focus();return;}
+  renderOutput(generateMarkdown(inp));toast("設計しました 🌃");}
+
+/* ===== エクスポート ===== */
+function needGen(){if(!lastMarkdown){toast("先に設計してね");return false;}return true;}
+function expPdf(){if(!needGen())return;var o=document.title;document.title=buildFilename("");if(window.print)window.print();setTimeout(function(){document.title=o;},800);}
+function expCopy(){if(!needGen())return;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(lastMarkdown).then(function(){toast("コピーしました 📋 Notionに貼ると自動変換");},function(){toast("コピー失敗：手動で選択を");});}else{toast("コピー非対応：手動で選択を");}}
+function expMd(){if(!needGen())return;download(buildFilename(".md"),lastMarkdown,"text/markdown;charset=utf-8");toast("保存: "+buildFilename(".md"));}
+function expCsv(){if(!needGen())return;download(buildFilename(".csv"),"\uFEFF"+mdToCsv(lastMarkdown),"text/csv;charset=utf-8");toast("保存: "+buildFilename(".csv"));}
+function expTxt(){if(!needGen())return;download(buildFilename("_メモ.txt"),mdToText(lastMarkdown),"text/plain;charset=utf-8");toast("保存: "+buildFilename("_メモ.txt"));}
+function expHtml(){if(!needGen())return;download(buildFilename(".html"),fullHtmlDoc(),"text/html;charset=utf-8");toast("保存: "+buildFilename(".html"));}
+function expAll(){if(!needGen())return;
+  var set=[[".md",lastMarkdown,"text/markdown;charset=utf-8"],
+    [".csv","\uFEFF"+mdToCsv(lastMarkdown),"text/csv;charset=utf-8"],
+    ["_メモ.txt",mdToText(lastMarkdown),"text/plain;charset=utf-8"],
+    [".html",fullHtmlDoc(),"text/html;charset=utf-8"]];
+  set.forEach(function(f,i){setTimeout(function(){download(buildFilename(f[0]),f[1],f[2]);},i*350);});
+  toast("📦 一式を保存中… PDFは🖨から");}
+function dlNotionCsv(){download("教育設計工房_NotionDBひな形.csv","\uFEFF"+buildNotionCsv(),"text/csv;charset=utf-8");toast("保存: 教育設計工房_NotionDBひな形.csv（Notionにインポート）");}
+function copyNotionSchema(){var md=buildNotionSchemaMd();
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(md).then(function(){toast("DB設計をコピー 📋 Notionページに貼り付け");},function(){toast("コピー失敗：手動で選択を");});}
+  else toast("コピー非対応：手動で選択を");}
+
+/* ===== AI ===== */
+function aiCall(kind){var status=document.getElementById("aiStatus");
+  if(!document.getElementById("apiToggle").checked){status.textContent="🤖 API は『なし』です。ヘッダーの「🤖 API」をONにしてください。";return;}
+  if(!lastMarkdown){status.textContent="先に設計してください。";return;}
+  var inp=collectInput();
+  var who="文理："+((inp.stream&&inp.stream.length)?inp.stream.join("・"):"混在")+" ／ 学部："+(inp.faculty||"未指定")+" ／ キャリア："+((inp.career&&inp.career.length)?inp.career.join("・"):"未指定")+" ／ 育成："+trainFlags(inp).label+" ／ メンタル配慮："+(inp.care||"標準");
+  var prompts={
+    enrich:"あなたは一流のエンジニアで、優れたIT研修の教育設計者です。次の教育設計に、実務直結の具体的な改善・追記（演習アイデア・評価観点・つまずき対策）を日本語の箇条書きで簡潔に。受講者像に合わせること。前置き不要。\n\n成果物："+(TYPE_TITLE[inp.type]||inp.type)+"\nコース："+inp.course+"\n対象："+(inp.audience||"未指定")+"\nゴール："+(inp.goal||"未指定")+"\n受講者像："+who,
+    spar:"あなたは率直な教育設計レビュアー。次の設計に時短で核心を突く。日本語で各2〜3個まで簡潔に：①鋭い問い ②抜け漏れ・リスク ③次の一手。前置き・お世辞は不要。\n\n成果物："+(TYPE_TITLE[inp.type]||inp.type)+"\nコース："+inp.course+"\n受講者像："+who,
+    persona:"あなたはIT研修の受講者を深く理解する教育設計者です。次の条件で、研修受講者の想定ペルソナを2人、日本語で簡潔に。各ペルソナは『仮名（個人名は使わない・《Aさん》等）／背景（文理・学部・キャリア）／強み／つまずきやすい所／響く伝え方／配慮点』を3〜5行で。本人を断定・ラベリングしないこと。前置き不要。\n\nコース："+inp.course+"\n受講者像："+who};
+  var heads={enrich:"## ✨ AIによる追記（実務目線）",spar:"## 🧱 AI壁打ち（時短メモ）",persona:"## 🧑‍🎤 AI生成ペルソナ（たたき台）"};
+  status.textContent=(kind==="persona"?"🧑‍🎤 ペルソナ生成中…":(kind==="spar"?"🧱 壁打ち中…":"✨ 仕上げ中…"));
+  var key=(val("apiKey")||"").trim();
+  var headers={"Content-Type":"application/json"};
+  if(key){headers["x-api-key"]=key;headers["anthropic-version"]="2023-06-01";headers["anthropic-dangerous-direct-browser-access"]="true";}
+  fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:headers,
+    body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,messages:[{role:"user",content:prompts[kind]}]})})
+   .then(function(res){if(!res.ok)throw new Error("HTTP "+res.status);return res.json();})
+   .then(function(data){var text=(data.content||[]).filter(function(b){return b.type==="text";}).map(function(b){return b.text;}).join("\n").trim();
+     if(!text)throw new Error("空の応答");
+     renderOutput(lastMarkdown+"\n\n"+heads[kind]+"\n\n"+text+"\n");status.textContent="✅ 反映しました。";})
+   .catch(function(err){status.textContent="⚠ AI機能は claude.ai のアーティファクト内のみ（単体保存時は無効）。本体はそのまま使えます。["+err.message+"]";});}
+
+/* ===== イベント ===== */
+function bindEvents(){
+  document.querySelectorAll("#types .ty").forEach(function(t){t.addEventListener("click",function(){
+    document.querySelectorAll("#types .ty").forEach(function(x){x.classList.remove("on");});t.classList.add("on");refreshFnamePreview();});});
+  document.querySelectorAll("#focus .chip, #train .chip, #career .chip, #stream .chip, #care .chip").forEach(function(c){c.addEventListener("click",function(){c.classList.toggle("on");});});
+  document.querySelectorAll("#themeSeg button").forEach(function(b){b.addEventListener("click",function(){
+    document.querySelectorAll("#themeSeg button").forEach(function(x){x.classList.remove("on");});b.classList.add("on");
+    var t=b.getAttribute("data-t");if(t==="murasaki")document.body.removeAttribute("data-theme");else document.body.setAttribute("data-theme",t);});});
+  document.getElementById("animToggle").addEventListener("change",function(e){document.body.classList.toggle("anim-off",!e.target.checked);});
+  document.getElementById("apiToggle").addEventListener("change",function(e){document.getElementById("aiBox").style.display=e.target.checked?"block":"none";});
+  document.getElementById("metaToggle").addEventListener("change",function(){if(lastMarkdown)doGenerate();});
+  ["fname","course"].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener("input",refreshFnamePreview);});
+  document.getElementById("genBtn").addEventListener("click",doGenerate);
+  document.getElementById("clearBtn").addEventListener("click",function(){
+    ["course","audience","goal","goalMin","goalMax","hours","memo","faculty","lessonCount","lessonNames","fname"].forEach(function(id){var e=document.getElementById(id);if(e)e.value="";});
+    document.querySelectorAll("#focus .chip.on, #train .chip.on, #career .chip.on, #stream .chip.on, #care .chip.on").forEach(function(c){c.classList.remove("on");});
+    lastMarkdown="";document.getElementById("output").innerHTML="";
+    document.getElementById("outputCard").style.display="none";
+    document.getElementById("quickActions").style.display="none";refreshFnamePreview();toast("クリアしました");});
+  document.getElementById("sampleBtn").addEventListener("click",function(){
+    document.getElementById("course").value="実務で成果を出すAI活用コース";
+    document.getElementById("audience").value="文系・未経験〜中級の社会人";
+    document.getElementById("goal").value="自分の業務でAIワークフローを組み、成果物を一人で作れる";
+    document.getElementById("hours").value="90分×8回／全16時間";
+    document.getElementById("memo").value="受講生は実案件を持っている。ツール紹介で終わらせたくない。";
+    refreshFnamePreview();toast("サンプルを入れました 🌆");});
+  var BIND=[["pdfBtn",expPdf],["qPdf",expPdf],["copyBtn",expCopy],["qCopy",expCopy],
+    ["dlMd",expMd],["qMd",expMd],["dlCsv",expCsv],["qCsv",expCsv],["dlTxt",expTxt],["qTxt",expTxt],
+    ["dlHtml",expHtml],["dlAll",expAll],["qAll",expAll]];
+  BIND.forEach(function(p){var el=document.getElementById(p[0]);if(el)el.addEventListener("click",p[1]);});
+  document.getElementById("aiBtn").addEventListener("click",function(){aiCall("enrich");});
+  document.getElementById("aiSparBtn").addEventListener("click",function(){aiCall("spar");});
+  var aiP=document.getElementById("aiPersonaBtn");if(aiP)aiP.addEventListener("click",function(){aiCall("persona");});
+  var ntCsv=document.getElementById("ntCsv");if(ntCsv)ntCsv.addEventListener("click",dlNotionCsv);
+  var ntCopy=document.getElementById("ntCopy");if(ntCopy)ntCopy.addEventListener("click",copyNotionSchema);
+}
+
+/* ===== セルフテスト ===== */
+function runSelfTests(){var tests=[];var T=function(n,f){try{tests.push({name:n,ok:!!f()});}catch(e){tests.push({name:n,ok:false,err:e.message});}};
+  T("日付フォーマット",function(){return /^\d{4}\/\d{2}\/\d{2}$/.test(today());});
+  T("ファイル名スタンプ",function(){return /^\d{8}_\d{4}$/.test(stamp());});
+  T("成果物16種",function(){return document.querySelectorAll("#types .ty").length===16;});
+  T("内部MTG資料：アジェンダ＋決定/宿題＋3シグナル＋役割名",function(){var m=genMtgIn({course:"C",focus:[],train:[]});return m.indexOf("内部MTG資料")>=0&&m.indexOf("アジェンダ")>=0&&m.indexOf("決定事項・宿題")>=0&&m.indexOf("メイン講師")>=0&&m.indexOf("3シグナル")>=0;});
+  T("外部MTG資料：合意/宿題＋固有名《》＋役割名",function(){var m=genMtgOut({course:"C",focus:[],train:[]});return m.indexOf("外部MTG資料")>=0&&m.indexOf("本日の合意")>=0&&m.indexOf("客先担当")>=0&&m.indexOf("《》")>=0;});
+  T("タスクToDo：4役割＋状態＋エスカレーション",function(){var m=genTodo({course:"C",focus:[],train:[]});return m.indexOf("メイン講師")>=0&&m.indexOf("サブ講師")>=0&&m.indexOf("上長")>=0&&m.indexOf("関係者")>=0&&m.indexOf("エスカレーション")>=0&&m.indexOf("🔴未着手")>=0;});
+  T("ルーター mtgin/mtgout/todo 分岐",function(){return generateMarkdown({type:"mtgin",course:"C",focus:[],train:[]}).indexOf("🏠")>=0&&generateMarkdown({type:"mtgout",course:"C",focus:[],train:[]}).indexOf("🏢")>=0&&generateMarkdown({type:"todo",course:"C",focus:[],train:[]}).indexOf("✔️")>=0;});
+  T("ふんわり依頼メモ：受け止め＋もやっと",function(){var m=genIntake({course:"C",focus:[],train:[]});return m.indexOf("ふんわり依頼メモ")>=0&&m.indexOf("もやっと")>=0&&m.indexOf("次アクション")>=0;});
+  T("認識合わせ：理解100チェック＋確認質問＋スコープ",function(){var m=genAlign({course:"C",focus:[],train:[]});return m.indexOf("理解100の条件")>=0&&m.indexOf("確認質問")>=0&&m.indexOf("スコープ外")>=0&&m.indexOf("確定した要件")>=0;});
+  T("事前練習FB会：タイムボックス＋観点＋FBの型",function(){var m=genRehearsal({course:"C",focus:[],train:[]});return m.indexOf("リハーサル")>=0&&m.indexOf("チェック観点")>=0&&m.indexOf("フィードバックの型")>=0&&m.indexOf("事実→所感")>=0;});
+  T("ルーター intake/align/rehearsal 分岐",function(){return generateMarkdown({type:"intake",course:"C",focus:[],train:[]}).indexOf("🌫")>=0&&generateMarkdown({type:"align",course:"C",focus:[],train:[]}).indexOf("🤝")>=0&&generateMarkdown({type:"rehearsal",course:"C",focus:[],train:[]}).indexOf("🎬")>=0;});
+  T("時間割：時限と休憩を含む表",function(){var m=genTimetable({course:"C",focus:[],train:[],career:[],stream:[],faculty:"",care:""});return m.indexOf("時間割")>=0&&m.indexOf("時限")>=0&&m.indexOf("休憩")>=0&&m.indexOf("メイン講師")>=0;});
+  T("時間割：レッスン名を反映",function(){var m=genTimetable({course:"C",focus:[],train:[],career:[],stream:[],faculty:"",care:"",lessonNames:["AI入門","演習"]});return m.indexOf("AI入門")>=0;});
+  T("テスト：問題＋レベル別ヒント＋解答",function(){var m=genTest({course:"C",focus:[],train:[],career:[],stream:[],faculty:"",care:""});return m.indexOf("レベル別ヒント")>=0&&m.indexOf("解答・解説")>=0&&m.indexOf("🟢基礎")>=0&&m.indexOf("🔵応用")>=0&&m.indexOf("やさしいヒント")>=0;});
+  T("テスト：3シグナル採点と次の一手",function(){return genTest({course:"C",focus:[],train:[],career:[],stream:[],faculty:"",care:""}).indexOf("次の一手")>=0;});
+  T("ルーター timetable/test 分岐",function(){return generateMarkdown({type:"timetable",course:"C",focus:[],train:[]}).indexOf("🗓")>=0&&generateMarkdown({type:"test",course:"C",focus:[],train:[]}).indexOf("📝")>=0;});
+  T("工程管理：要件定義→詳細設計→実装→テスト",function(){var m=genProcess({course:"C",focus:[]});return m.indexOf("要件定義")>=0&&m.indexOf("詳細設計")>=0&&m.indexOf("実装")>=0&&m.indexOf("テスト")>=0&&m.indexOf("工程管理表")>=0;});
+  T("工程管理：テスト観点＋不具合ログ＋3シグナル",function(){var m=genProcess({course:"C",focus:[]});return m.indexOf("テスト観点")>=0&&m.indexOf("不具合・改善ログ")>=0&&m.indexOf("🔴")>=0&&m.indexOf("🟢")>=0;});
+  T("工程管理：担当は役割名／個人名は書かない",function(){var m=genProcess({course:"C",focus:[]});return m.indexOf("メイン講師")>=0&&m.indexOf("個人名は書かない")>=0;});
+  T("工程管理：CSVが表で出る",function(){var c=mdToCsv(genProcess({course:"C",focus:[]}));return c.indexOf("【📋 レッスン工程管理表")>=0&&c.indexOf("【🐞 不具合・改善ログ（バグ票風）】")>=0;});
+  T("ルーター process 分岐",function(){return generateMarkdown({type:"process",course:"C",focus:[]}).indexOf("🧪")>=0;});
+  T("工程管理：レッスン数ぶん行が増える",function(){var m=genProcess({course:"C",focus:[],lessonCount:"5"});return m.indexOf("全5レッスン")>=0&&m.indexOf("第5回 《テーマ》")>=0&&m.indexOf("第6回")<0;});
+  T("工程管理：レッスン名で《テーマ》置換",function(){var m=genProcess({course:"C",focus:[],lessonCount:"",lessonNames:["AI基礎","プロンプト"]});return m.indexOf("第1回 AI基礎")>=0&&m.indexOf("第2回 プロンプト")>=0;});
+  T("工程管理：名前が数より多ければ行を拡張",function(){var m=genProcess({course:"C",focus:[],lessonCount:"1",lessonNames:["a","b","c"]});return m.indexOf("全3レッスン")>=0&&m.indexOf("第3回 c")>=0;});
+  T("工程管理：Pass/Failルーブリック＋総合判定",function(){var m=genProcess({course:"C",focus:[]});return m.indexOf("Pass条件")>=0&&m.indexOf("☐Pass ／ ☐Fail")>=0&&m.indexOf("総合判定")>=0;});
+  T("レッスン数/名 入力欄が存在",function(){return !!document.getElementById("lessonCount")&&!!document.getElementById("lessonNames");});
+  T("使い方セクションに8種＋PJ説明",function(){var t=document.getElementById("howtoCard").textContent;return t.indexOf("つくれる成果物（8種）")>=0&&t.indexOf("レッスン工程管理（PJ）の使い方")>=0&&t.indexOf("Pass ／ ☐Fail")>=0;});
+  T("使い方に 履歴 と API の説明",function(){var t=document.getElementById("howtoCard").textContent;return t.indexOf("📝 履歴")>=0&&t.indexOf("記録表")>=0&&t.indexOf("AI（API）の使い方")>=0&&t.indexOf("メモリ上だけで保存しません")>=0&&t.indexOf("ペルソナ")>=0;});
+  T("Notion DBひな形CSV：ヘッダ＋16行",function(){var r=buildNotionCsv().split("\r\n");return r.length===17&&r[0].indexOf("成果物タイプ")>=0;});
+  T("Notion DBひな形：8タイプ全部入り",function(){var c=buildNotionCsv();return NOTION_ORDER.every(function(k){return c.indexOf(NOTION_LABEL[k])>=0;});});
+  T("Notion DB設計md：列＋ひな型8件",function(){var m=buildNotionSchemaMd();return m.indexOf("列（プロパティ）")>=0&&m.indexOf("ひな型（8件）")>=0&&m.indexOf("成果物タイプ")>=0;});
+  T("Notionひな形ボタンが存在",function(){return !!document.getElementById("ntCsv")&&!!document.getElementById("ntCopy");});
+  T("幻想背景：ジュエル光球＋水面",function(){return document.querySelectorAll("#deco .orb").length>=5&&document.querySelectorAll("#deco .shimmer").length>=1;});
+  T("流れる前景は維持",function(){return document.querySelectorAll("#deco .drift").length>=3;});
+  T("育成フォーカス/対象キャリアの入力欄",function(){return document.querySelectorAll("#train .chip").length===2&&document.querySelectorAll("#career .chip").length===4;});
+  T("上流のみ育成設計",function(){var m=genCourse({course:"C",focus:[],train:["上流工程"],career:[]});return m.indexOf("上流工程 中心")>=0&&m.indexOf("要件定義")>=0&&m.indexOf("運用・保守")<0;});
+  T("下流のみ育成設計",function(){var m=genCourse({course:"C",focus:[],train:["下流工程"],career:[]});return m.indexOf("下流工程 中心")>=0&&m.indexOf("運用・保守")>=0&&m.indexOf("企画・合意形成")<0;});
+  T("未選択は上流〜下流 通し",function(){var m=genCourse({course:"C",focus:[],train:[],career:[]});return m.indexOf("上流〜下流 通し")>=0&&m.indexOf("要件定義")>=0&&m.indexOf("運用・保守")>=0;});
+  T("対象キャリア別の調整（新卒/フリーランス）",function(){var m=genCourse({course:"C",focus:[],train:[],career:["新卒","フリーランス"]});return m.indexOf("対象キャリア別の調整")>=0&&m.indexOf("新卒：")>=0&&m.indexOf("フリーランス：")>=0;});
+  T("ctx：全成果物にキャリア/育成が乗る",function(){var m=genLesson({course:"C",focus:[],train:["上流工程"],career:["第二新卒"]});return m.indexOf("育成フォーカス：上流工程 中心")>=0&&m.indexOf("対象キャリア：第二新卒")>=0;});
+  T("オリジナル教材開発：要件定義→企画→設計→開発→納品",function(){var m=genCustom({course:"C",focus:[]});return m.indexOf("ニーズヒアリング")>=0&&m.indexOf("設計（教材構成")>=0&&m.indexOf("開発（制作")>=0&&m.indexOf("納品")>=0&&m.indexOf("《社名》")>=0;});
+  T("オリジナル教材開発：AI活用とガードレール",function(){var m=genCustom({course:"C",focus:[]});return m.indexOf("AI活用ポイント")>=0&&m.indexOf("ガードレール")>=0;});
+  T("ルーター custom 分岐",function(){return generateMarkdown({type:"custom",course:"C",focus:[]}).indexOf("🏗")>=0;});
+  T("オリジナル教材：見積り＋スケジュール（マイルストーン）",function(){var m=genCustom({course:"C",focus:[]});return m.indexOf("見積り（概算）")>=0&&m.indexOf("スケジュール（マイルストーン）")>=0&&m.indexOf("M1")>=0&&m.indexOf("合計")>=0;});
+  T("見積り・MSのCSVが表として出る",function(){var c=mdToCsv(genCustom({course:"C",focus:[]}));return c.indexOf("【💰 見積り（概算）】")>=0&&c.indexOf("【🗓 スケジュール（マイルストーン）】")>=0;});
+  T("応援マスコット(SVG)がある",function(){var m=document.getElementById("mascot");return !!m&&m.tagName.toLowerCase()==="svg"&&m.querySelector(".m-bob")&&m.querySelector(".m-ear")&&m.querySelector(".m-lantern")&&m.querySelector(".m-armR");});
+  T("流れて消える前景がある",function(){return document.querySelectorAll("#deco .drift").length>=3;});
+  T("募集要項にオリジナル教材開発の観点",function(){var m=genRecruit({course:"C",focus:[]});return m.indexOf("オリジナル教材の企画・設計・開発")>=0&&m.indexOf("既存研修の流用に留まらず")>=0&&m.indexOf("受託開発")>=0;});
+  T("コース設計：ゴール/モジュール/3シグナル/6ステップ",function(){var m=genCourse({course:"C",focus:[]});return m.indexOf("学習ゴール")>=0&&m.indexOf("モジュール構成")>=0&&m.indexOf("🟢")>=0&&m.indexOf("6ステップ")>=0;});
+  T("1コマ授業：タイムボックス/6ステップ",function(){var m=genLesson({course:"C",focus:[]});return m.indexOf("タイムボックス")>=0&&m.indexOf("演習")>=0&&m.indexOf("6ステップ")>=0;});
+  T("課題：ルーブリック3段階",function(){var m=genAssign({course:"C",focus:[]});return m.indexOf("ルーブリック")>=0&&m.indexOf("🟡 成長中")>=0&&m.indexOf("再現性")>=0;});
+  T("ワークフロー：Before/After・ガードレール",function(){var m=genWorkflow({course:"C",focus:[]});return m.indexOf("Before")>=0&&m.indexOf("After")>=0&&m.indexOf("ガードレール")>=0;});
+  T("募集要項：講師業務/カリキュラム制作/求める人材",function(){var m=genRecruit({course:"AIコース",focus:[]});return m.indexOf("講師業務")>=0&&m.indexOf("カリキュラム制作")>=0&&m.indexOf("求める人材")>=0;});
+  T("募集要項：固有名は《》で伏せる",function(){var m=genRecruit({course:"C",focus:[]});return m.indexOf("《")>=0&&m.indexOf("》")>=0;});
+  T("受講生フォロー：3シグナル/無理は禁物",function(){var m=genSupport({course:"C",focus:[]});return m.indexOf("3シグナル")>=0&&m.indexOf("無理は禁物")>=0;});
+  T("重視ポイントが反映",function(){return genCourse({course:"C",focus:["実務直結","成果重視"]}).indexOf("重視：実務直結・成果重視")>=0;});
+  T("ルーター既定 course",function(){return generateMarkdown({type:"zz",course:"C",focus:[]}).indexOf("🧭")>=0;});
+  T("ルーター 6種が分岐",function(){return ["course","lesson","assign","workflow","recruit","support"].every(function(t){return generateMarkdown({type:t,course:"C",focus:[]}).length>300;});});
+  T("mdToHtml テーブル",function(){return mdToHtml("| a | b |\n|---|---|\n| 1 | 2 |").indexOf("<table>")>=0;});
+  T("mdToHtml 番号/チェック",function(){return mdToHtml("1. あ").indexOf("<ol>")>=0&&mdToHtml("- [ ] x").indexOf("☐")>=0;});
+  T("mdToCsv 見出しラベル＋表",function(){var c=mdToCsv("## モジュール\n| # | 名 |\n|---|---|\n| 1 | A |");return c.indexOf("【モジュール】")>=0&&c.indexOf("#,名")>=0&&c.indexOf("1,A")>=0;});
+  T("mdToCsv チェック状態",function(){var c=mdToCsv("## G\n- [ ] A\n- [x] B");return c.indexOf("未")>=0&&c.indexOf("済")>=0;});
+  T("mdToCsv カンマ引用",function(){return mdToCsv("- a,b").indexOf('"a,b"')>=0;});
+  T("mdToText 見出し整形",function(){return mdToText("# T\n## S").indexOf("【T】")>=0&&mdToText("# T\n## S").indexOf("■ S")>=0;});
+  T("ファイル名 任意/サニタイズ",function(){document.getElementById("fname").value="a/b:c";var r=buildFilename(".md")==="a_b_c.md";document.getElementById("fname").value="";return r;});
+  T("ファイル名 空欄で日時",function(){return /_\d{8}_\d{4}\.md$/.test(buildFilename(".md"));});
+  T("XSSエスケープ",function(){return esc("<img src=x>").indexOf("&lt;img")===0;});
+  T("版 v2.1【PRO】 が刻印",function(){var t=document.querySelector(".brand-tag").textContent;return t.indexOf("v2.1")>=0&&t.indexOf("【PRO】")>=0;});
+  T("生成ヘッダーに版",function(){return genCourse({course:"C",focus:[]}).indexOf("v2.1【PRO】")>=0;});
+  T("夜景の装飾（ビル/きらきら）",function(){return document.querySelectorAll("#skyline .bldg").length>=10&&document.querySelectorAll("#deco .spark").length>=10;});
+  T("エクスポートボタン一式",function(){return ["dlAll","dlCsv","dlTxt","dlMd","dlHtml","pdfBtn","copyBtn"].every(function(id){return document.getElementById(id);});});
+  T("クイックDLバー存在",function(){return ["qAll","qCopy","qMd","qCsv","qTxt","qPdf"].every(function(id){return document.getElementById(id);});});
+  T("AIボタン（肉付け/壁打ち）存在",function(){return document.getElementById("aiBtn")&&document.getElementById("aiSparBtn");});
+  T("文理/学部/メンタル配慮の入力欄",function(){return document.querySelectorAll("#stream .chip").length===2&&!!document.getElementById("faculty")&&document.querySelectorAll("#care .chip").length===3;});
+  T("AIでペルソナ ボタン存在",function(){return !!document.getElementById("aiPersonaBtn");});
+  T("ペルソナ：文系の傾向が出る",function(){var m=genCourse({course:"C",focus:[],train:[],career:["新卒"],stream:["文系"],faculty:"経済学部",care:""});return m.indexOf("想定ペルソナ")>=0&&m.indexOf("文系の傾向")>=0&&m.indexOf("経済学部")>=0;});
+  T("ペルソナ：理系の傾向が出る",function(){return genCourse({course:"C",focus:[],train:[],career:[],stream:["理系"],faculty:"",care:""}).indexOf("理系の傾向")>=0;});
+  T("メンタル配慮：手厚め/自走重視の文言",function(){var a=genSupport({course:"C",focus:[],train:[],career:[],stream:[],faculty:"",care:"手厚め"});var b=genSupport({course:"C",focus:[],train:[],career:[],stream:[],faculty:"",care:"自走重視"});return a.indexOf("無理は禁物")>=0&&a.indexOf("メンタル配慮：手厚め")>=0&&b.indexOf("つらさが続く様子なら迷わず手厚めに切替")>=0;});
+  T("メンタル配慮：本人を決めつけない注記",function(){return genCourse({course:"C",focus:[],train:[],career:[],stream:["文系"],faculty:"",care:"手厚め"}).indexOf("断定・ラベリングしない")>=0;});
+  T("ctx：文理/学部/メンタルが全成果物に乗る",function(){var m=genWorkflow({course:"C",focus:[],train:[],career:[],stream:["文系"],faculty:"文学部",care:"標準"});return m.indexOf("文系/理系：文系")>=0&&m.indexOf("学部・専攻：文学部")>=0&&m.indexOf("メンタル配慮：標準")>=0;});
+  T("最低/最高ゴール：両方でゴール設定表",function(){var m=genCourse({course:"C",focus:[],train:[],career:[],stream:[],faculty:"",care:"",goal:"標準G",goalMin:"必達G",goalMax:"挑戦G"});return m.indexOf("ゴール設定（最低／標準／最高）")>=0&&m.indexOf("必達G")>=0&&m.indexOf("挑戦G")>=0&&m.indexOf("標準G")>=0;});
+  T("最低のみでも表が出る",function(){return genLesson({course:"C",focus:[],train:[],career:[],stream:[],faculty:"",care:"",goalMin:"最低だけ"}).indexOf("最低（必達）")>=0;});
+  T("最低/最高なしなら表は出ない",function(){return genCourse({course:"C",focus:[],train:[],career:[],stream:[],faculty:"",care:"",goal:"G"}).indexOf("ゴール設定（最低／標準／最高）")<0;});
+  T("募集要項にはゴール表を出さない",function(){return genRecruit({type:"recruit",course:"C",focus:[],train:[],career:[],stream:[],faculty:"",care:"",goalMin:"x",goalMax:"y"}).indexOf("ゴール設定（最低／標準／最高）")<0;});
+  T("最低/最高ゴール 入力欄が存在",function(){return !!document.getElementById("goalMin")&&!!document.getElementById("goalMax");});
+  T("使い方セクション存在",function(){return !!document.getElementById("howtoCard");});
+
+  var ok=tests.filter(function(t){return t.ok;}).length,total=tests.length;
+  var b=document.getElementById("selfBadge");if(b){b.textContent="セルフテスト "+ok+"/"+total+(ok===total?" PASS":" FAIL");b.className="self "+(ok===total?"ok":"ng");}
+  window.__selftests={ok:ok,total:total,fails:tests.filter(function(t){return !t.ok;})};
+  return window.__selftests;
+}
+
+/* ===== 初期化 ===== */
+function init(){
+  if(window.matchMedia){try{if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    document.getElementById("animToggle").checked=false;document.body.classList.add("anim-off");}}catch(e){}}
+  bindEvents();refreshFnamePreview();runSelfTests();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+</script>
+</body>
+</html>
